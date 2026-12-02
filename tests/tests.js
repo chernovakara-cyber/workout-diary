@@ -1,6 +1,7 @@
 import * as M from '../js/model.js';
 import * as S from '../js/stats.js';
 import * as D from '../js/dates.js';
+import * as U from '../js/fun.js';
 import { parseProgram } from '../js/parser.js';
 import { exportData, importData } from '../js/backup.js';
 
@@ -242,6 +243,17 @@ test('Другая тренировка сегодня: обмен днями, �
   eq(M.switchWorkout(s, T, a.id, w(2)).kind, 'here');
   const x = M.addExtra(s, T, w(4), '2026-12-03');
   eq([M.switchWorkout(s, T, x.id, w(3)).kind, sched(s, '2026-12-03', '2026-12-03')], ['replaced', ['12-03:3']]);
+});
+test('Поднятый вес: только отмеченное, планка без умножения на секунды, склонения', () => {
+  const s = make(1, [0, 2, 4], [ex('Жим'), ex('Планка', 3, '40 сек'), ex('Без веса')]);
+  const a = on(s, T);
+  log(s, a, 0, 0, 50, 12); log(s, a, 0, 1, 52.5, 10); log(s, a, 1, 0, 10, 40); log(s, a, 2, 0, null, 15);
+  M.setResult(s, a.id, 0, 2, { w: 100, r: 10 });
+  eq(U.lifted(s.sessions[a.id]), 1135);
+  eq(U.kgText(12400), '12\u00a0400 кг');
+  eq([U.inUnits(4200).text, U.inUnits(105).text, U.inUnits(10).text, U.inUnits(12).text], ['840 котов', '21 кот', '2 кота', '2,4 кота']);
+  eq(U.inUnits(0), null);
+  for (const p of ['crested', 'cat', 'lamb', 'maltipoo', 'bull', 'bear']) for (const m of ['go', 'rest', 'done']) if (!U.phrase(p, m, T, 5)) throw new Error(p + m);
 });
 test('Новые рекорды: только вес выше прошлых, первый раз не считается', () => {
   const s = make(1, [0, 2, 4], [ex('Жим'), ex('Мост'), ex('Тяга'), ex('Присед')]);
