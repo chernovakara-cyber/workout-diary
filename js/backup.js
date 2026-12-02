@@ -60,7 +60,7 @@ export function importData(text) {
     need(s.entries[x.id] && date(x.date) && x.date === s.entries[x.id].date && numOrNull(x.finishedAt), 'тренировка');
     plan(x, ex);
     for (const i of x.items) {
-      need(Array.isArray(i.results) && i.results.length > 0, 'подходы');
+      need(Array.isArray(i.results) && i.results.length > 0 && [undefined, true, false].includes(i.closed), 'подходы');
       for (const r of i.results) need(r && numOrNull(r.w) && numOrNull(r.r) && typeof r.done === 'boolean' && numOrNull(r.at), 'подход');
     }
   }

@@ -33,6 +33,8 @@ export function exerciseCards(x, open) {
         ${it.results.map((r, j) => setRow(x.id, i, j, r, unit)).join('')}
         <div class="row-6"><button class="chip-btn" ${attrs('add-set', { id: x.id, i })}>+ подход</button>
         <button class="chip-btn round" ${attrs('del-set', { id: x.id, i })} aria-label="Убрать последний подход" ${it.results.length < 2 ? 'disabled' : ''}>−</button></div>
+        ${done ? `<div class="ex-done"><span>${icon('check', 18, 2.6)}Упражнение сделано</span><button class="chip-btn" ${attrs('ex-reopen', { id: x.id, i })}>Вернуть</button></div>`
+    : `<button class="btn-done" ${attrs('ex-done', { id: x.id, i })}>${icon('check', 18, 2.6)}Упражнение сделано</button>`}
       </div>` : ''}
     </section>`;
   }).join('')}</div>`;

@@ -251,7 +251,18 @@ export const nextPlanned = (s, today, workoutId) => Object.values(s.entries)
 
 // ---------- Выполнение ----------
 
-const emptySet = () => ({ w: null, r: null, done: false, at: null });
+/**
+ * Повторы из плана для подхода j: «12» → 12, «40 сек» → 40, «12–10–8» и «12/10/8» → по подходам.
+ * У диапазона «10–12» берём нижнюю границу, чтобы не завысить результат. «До отказа» → пусто.
+ */
+export function plannedReps(item, j) {
+  const m = /^\d{1,4}(?:\s*[–,/-]\s*\d{1,4})*/.exec(item.reps);
+  if (!m) return null;
+  const nums = m[0].match(/\d+/g).map(Number);
+  if (nums.length === 2 && /[–-]/.test(m[0])) return Math.min(...nums);
+  return nums[Math.min(j, nums.length - 1)];
+}
+const newSet = (item, j) => ({ w: null, r: plannedReps(item, j), done: false, at: null });
 
 /** Сессия для показа. Пока ничего не введено, она не сохраняется и следует за программой. */
 export function viewSession(s, e) {
@@ -259,33 +270,52 @@ export function viewSession(s, e) {
   const plan = entryPlan(s, e);
   return {
     id: e.id, date: e.date, programId: e.programId, workoutId: e.workoutId, no: plan.no, name: plan.name, note: plan.note, finishedAt: null,
-    items: plan.items.map((i) => ({ ...i, results: Array.from({ length: i.sets || 1 }, emptySet) })),
+    items: plan.items.map((i) => ({ ...i, results: Array.from({ length: i.sets || 1 }, (_, j) => newSet(i, j)) })),
   };
 }
 
-const isPristine = (x) => !x.finishedAt && x.items.every((i) => i.results.length === (i.sets || 1)
-  && i.results.every((r) => !r.done && r.w === null && r.r === null));
+/** В подходе нет ничего, кроме подставленных из плана повторов. */
+export const isUntouched = (item, r, j) => !r.done && r.w === null && r.r === plannedReps(item, j);
+const isPristine = (x) => !x.finishedAt && x.items.every((i) => !i.closed && i.results.length === (i.sets || 1)
+  && i.results.every((r, j) => isUntouched(i, r, j)));
 
 function change(s, id, i, fn) {
   const cur = viewSession(s, s.entries[id]);
-  const next = { ...cur, items: cur.items.map((it, k) => (k === i ? { ...it, results: fn(it.results.slice()) } : it)) };
+  const next = { ...cur, items: cur.items.map((it, k) => (k === i ? { ...it, ...fn(it.results.slice(), it) } : it)) };
   if (isPristine(next)) { if (s.sessions[id]) del(s, 'sessions', id); } else put(s, 'sessions', next);
 }
 
-export const setResult = (s, id, i, j, patch) => change(s, id, i, (rs) => { rs[j] = { ...rs[j], ...patch }; return rs; });
+export const setResult = (s, id, i, j, patch) => change(s, id, i, (rs) => { rs[j] = { ...rs[j], ...patch }; return { results: rs }; });
 /** now = null, когда результат вписывают задним числом: на длительность это не влияет. */
-export const toggleSet = (s, id, i, j, now) => change(s, id, i, (rs) => {
-  rs[j] = rs[j].done ? { ...rs[j], done: false, at: null } : { ...rs[j], done: true, at: now };
-  return rs;
+export const toggleSet = (s, id, i, j, now) => change(s, id, i, (rs, it) => {
+  const was = rs[j].done;
+  rs[j] = { ...rs[j], done: !was, at: was ? null : now };
+  return { results: rs, closed: !was && !!it.closed };
 });
-export const addSet = (s, id, i) => change(s, id, i, (rs) => (rs.length < MAX_SETS ? [...rs, emptySet()] : rs));
-export const removeSet = (s, id, i) => change(s, id, i, (rs) => (rs.length > 1 ? rs.slice(0, -1) : rs));
+/** «Упражнение сделано»: отмечает оставшиеся подходы. */
+export const completeItem = (s, id, i, now) => change(s, id, i, (rs) => ({ results: rs.map((r) => (r.done ? r : { ...r, done: true, at: now })), closed: false }));
+/** Закончить с тем, что отмечено. Остальные подходы остаются невыполненными. */
+export const closeItem = (s, id, i) => change(s, id, i, (rs) => ({ results: rs, closed: true }));
+/** Вернуть в работу: вес и повторы остаются, галочки снимаются, если упражнение закрыто ими. */
+export const reopenItem = (s, id, i) => change(s, id, i, (rs, it) => ({ results: it.closed ? rs : rs.map((r) => ({ ...r, done: false, at: null })), closed: false }));
+export const addSet = (s, id, i) => change(s, id, i, (rs, it) => ({ results: rs.length < MAX_SETS ? [...rs, newSet(it, rs.length)] : rs, closed: false }));
+export const removeSet = (s, id, i) => change(s, id, i, (rs) => ({ results: rs.length > 1 ? rs.slice(0, -1) : rs }));
 
 export const finishSession = (s, id, now) => put(s, 'sessions', { ...s.sessions[id], finishedAt: now });
 export const resumeSession = (s, id) => put(s, 'sessions', { ...s.sessions[id], finishedAt: null });
 
 export const doneSets = (item) => item.results.filter((r) => r.done).length;
-export const itemDone = (item) => item.results.length > 0 && item.results.every((r) => r.done);
+export const itemDone = (item) => !!item.closed || (item.results.length > 0 && item.results.every((r) => r.done));
+
+/** Один раз подставляет повторы в тренировки, начатые до появления этой функции. */
+export function fillPlannedReps(s, today) {
+  if (s.meta.main.repsFilled) return;
+  for (const x of Object.values(s.sessions)) {
+    if (x.date < today) continue;
+    put(s, 'sessions', { ...x, items: x.items.map((it) => ({ ...it, results: it.results.map((r, j) => (!r.done && r.r === null ? { ...r, r: plannedReps(it, j) } : r)) })) });
+  }
+  setMeta(s, { repsFilled: true });
+}
 export const isDone = (x) => !!x && x.items.some((i) => i.results.some((r) => r.done));
 
 const ticks = (x) => x.items.flatMap((i) => i.results).filter((r) => r.done && r.at).map((r) => r.at);
