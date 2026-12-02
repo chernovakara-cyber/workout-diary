@@ -2,6 +2,7 @@ import { esc, icon, title, primary, secondary, attrs, durationText, exercisesTex
 import { dayMonth, weekday, WEEKDAYS, shortDate } from '../dates.js';
 import { activeProgram, entriesOn, viewSession, itemDone, duration, entryPlan, nextPlanned } from '../model.js';
 import { hasPet, petFigure, petAdd } from '../pets.js';
+import { phrase } from '../fun.js';
 import { exerciseCards, readOnlyCards, noteCard, workoutLabel } from './workout.js';
 
 export function pickEntry(s, day, ui) {
@@ -42,7 +43,8 @@ export function todayScreen({ s, ui, today, day }) {
   const pet = hasPet(s.meta.main.pet) ? petFigure(s.meta.main.pet) : '';
   const date = dayMonth(day);
   const dow = WEEKDAYS[weekday(day)];
-  const head = `<header class="today-head">${title(date, dow, Math.max(date.length, dow.length) > (pet ? 9 : 10) ? 'long' : '')}${pet ? '' : petAdd()}</header>`;
+  const bubble = (mood) => `<button class="bubble" ${attrs('say')} aria-label="Зверёк говорит: ${esc(phrase(s.meta.main.pet, mood, day, ui.say))}. Другая фраза">${esc(phrase(s.meta.main.pet, mood, day, ui.say))}</button>`;
+  const head = (mood) => `<header class="today-head">${title(date, dow, Math.max(date.length, dow.length) > (pet ? 9 : 10) ? 'long' : '')}${pet ? bubble(mood) : petAdd()}</header>`;
   const cardCls = `glass card ${pet ? 'with-pet' : ''}`;
   const p = activeProgram(s);
   const list = entriesOn(s, day);
@@ -50,11 +52,11 @@ export function todayScreen({ s, ui, today, day }) {
 
   if (!e) {
     if (!p) {
-      return `${head}<section class="${cardCls}">${pet}<h2>Программы пока нет</h2><p class="muted">Вставь сообщение тренера, и тренировки появятся здесь и в календаре.</p></section>
+      return `${head('go')}<section class="${cardCls}">${pet}<h2>Программы пока нет</h2><p class="muted">Вставь сообщение тренера, и тренировки появятся здесь и в календаре.</p></section>
         ${primary('Вставить программу', 'go', { to: '#/program/paste' }, 'paste')}${secondary('Создать вручную', 'manual')}`;
     }
     const noDays = !s.meta.main.gymDays.some(Boolean);
-    return `${head}<section class="${cardCls}">${pet}<h2>${noDays ? 'Дни в зале не выбраны' : 'День отдыха'}</h2>
+    return `${head(noDays ? 'go' : 'rest')}<section class="${cardCls}">${pet}<h2>${noDays ? 'Дни в зале не выбраны' : 'День отдыха'}</h2>
       <p class="muted">${noDays ? 'Отметь их, и тренировки сами встанут в календарь.' : 'Если всё-таки идёшь в зал, выбери тренировку.'}</p></section>
       ${noDays ? primary('Выбрать дни', 'go', { to: '#/program' }) : ''}
       ${p.workouts.length ? `<h2 class="sub">Провести сегодня</h2>${chooser(s, day, today)}` : ''}`;
@@ -75,14 +77,14 @@ export function todayScreen({ s, ui, today, day }) {
   </section>`;
 
   if (x.finishedAt) {
-    return `${head}${card}${tabs}<h2 class="sub">Тренировка завершена</h2>${readOnlyCards(x.items, true)}
+    return `${head('done')}${card}${tabs}<h2 class="sub">Тренировка завершена</h2>${readOnlyCards(x.items, true)}
       ${primary('Исправить результаты', 'go', { to: `#/today/edit/${e.id}` }, 'pencil')}
       ${done < total ? secondary('Продолжить тренировку', 'resume', { id: e.id }) : ''}`;
   }
   if (!total) {
-    return `${head}${card}${tabs}<p class="muted pad">В этой тренировке пока нет упражнений.</p>${primary('Добавить упражнения', 'go', { to: `#/program/w/${e.workoutId}/edit` })}`;
+    return `${head('go')}${card}${tabs}<p class="muted pad">В этой тренировке пока нет упражнений.</p>${primary('Добавить упражнения', 'go', { to: `#/program/w/${e.workoutId}/edit` })}`;
   }
-  return `${head}${card}${tabs}${noteCard(x.note)}
+  return `${head('go')}${card}${tabs}${noteCard(x.note)}
     <div class="line pad"><h2 class="sub">Упражнения</h2><span class="muted">${done}/${total}</span></div>
     ${exerciseCards(x, openIndex(x, ui))}
     ${primary('Завершить тренировку', 'finish', { id: e.id })}`;

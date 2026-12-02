@@ -23,9 +23,9 @@ let today = toKey(new Date());
 const UI_KEY = 'workout-diary-ui';
 const ui = { open: null, entry: null, exercise: null, period: '3m', paste: '', draft: null, draftOpen: '', wdraft: null };
 try { Object.assign(ui, JSON.parse(localStorage.getItem(UI_KEY))); } catch { /* начнём с чистого экрана */ }
-Object.assign(ui, { month: monthKey(today), addOn: null, point: null });
+Object.assign(ui, { month: monthKey(today), addOn: null, point: null, say: 0 });
 function keepUi() {
-  const { month, addOn, point, ...keep } = ui;
+  const { month, addOn, point, say, ...keep } = ui;
   try { localStorage.setItem(UI_KEY, JSON.stringify(keep)); } catch { /* это только удобство */ }
 }
 
@@ -253,6 +253,7 @@ const stamp = (id) => (s.entries[id].date === dayNow() && !s.sessions[id]?.finis
 
 const actions = {
   go: (d) => go(d.to),
+  say: () => { ui.say += 1; render(); },
   async pet() {
     const a = await sheet(() => petPicker(s.meta.main.pet));
     if (!a) return;
@@ -302,7 +303,8 @@ const actions = {
     document.activeElement?.blur();
     commit();
     window.scrollTo(0, 0);
-    sheet(() => finishView(s, s.sessions[d.id]), { cls: 'finish' });
+    let unit = Math.floor(Math.random() * 1000);
+    sheet(() => finishView(s, s.sessions[d.id], unit), { cls: 'finish', onAct: (b, { draw }) => { if (b.act === 'unit') { unit += 1; draw(); } } });
   },
   resume: (d) => { M.resumeSession(s, d.id); ui.open = null; commit(); },
   async switch(d) {
