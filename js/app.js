@@ -8,6 +8,7 @@ import { morph, esc, icon, attrs, ask, sheet, toast, plural } from './ui.js';
 import { todayScreen, openIndex } from './screens/today.js';
 import { calendarScreen, dayScreen, editResultsScreen, monthGrid } from './screens/calendar.js';
 import * as P from './screens/program.js';
+import { petPicker } from './pets.js';
 import { progressScreen } from './screens/progress.js';
 
 const $ = (id) => document.getElementById(id);
@@ -251,6 +252,12 @@ const stamp = (id) => (s.entries[id].date === dayNow() && !s.sessions[id]?.finis
 
 const actions = {
   go: (d) => go(d.to),
+  async pet() {
+    const a = await sheet(() => petPicker(s.meta.main.pet));
+    if (!a) return;
+    M.setMeta(s, { pet: a === 'none' ? null : a });
+    commit();
+  },
   toggle(d) {
     const x = M.viewSession(s, s.entries[d.id]);
     ui.open = { id: d.id, i: openIndex(x, ui) === Number(d.i) ? -1 : Number(d.i) };
