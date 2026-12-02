@@ -1,0 +1,784 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Дневник тренировок</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#4F6A4E}a:hover{color:#29392D}
+button{font-family:inherit;cursor:pointer}
+input,textarea{font-family:inherit}
+input::placeholder,textarea::placeholder{color:#8C9888}
+.scroll::-webkit-scrollbar{display:none}
+.glass{background:rgba(255,255,255,0.5);-webkit-backdrop-filter:blur(24px) saturate(150%);backdrop-filter:blur(24px) saturate(150%);border:1px solid rgba(255,255,255,0.75);box-shadow:0 10px 30px rgba(41,57,45,0.06)}
+.glass-soft{background:rgba(255,255,255,0.32);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,0.6)}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; display: flex; flex-direction: column; background: #EDF0E7; color: #29392D; font-family: Montserrat, system-ui, sans-serif; overflow: hidden">
+
+<!-- фон: мягкие пятна матча -->
+<div aria-hidden="true" style="position: absolute; inset: 0; z-index: 0; pointer-events: none">
+  <div style="position: absolute; width: 260px; height: 260px; border-radius: 50%; background: #B9CBA6; top: -70px; right: -80px; filter: blur(45px)"></div>
+  <div style="position: absolute; width: 340px; height: 340px; border-radius: 50%; background: #A3B59A; bottom: 90px; left: -170px; filter: blur(70px); opacity: 0.75"></div>
+  <div style="position: absolute; width: 240px; height: 240px; border-radius: 50%; background: #F3EEDF; top: 300px; right: -90px; filter: blur(50px)"></div>
+  <div style="position: absolute; width: 180px; height: 180px; border-radius: 50%; background: #D3DFC3; bottom: -40px; right: 20px; filter: blur(40px)"></div>
+</div>
+
+<div class="scroll" style="position: relative; z-index: 1; flex: 1; min-height: 0; overflow-y: auto; padding: 26px 18px 24px; display: flex; flex-direction: column; gap: 16px">
+
+<!-- ============ СЕГОДНЯ ============ -->
+<sc-if value="{{ isToday }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 16px">
+  <div style="display: flex; flex-direction: column; line-height: 1.05; padding: 0 4px">
+    <span style="font-size: 42px; font-weight: 500; letter-spacing: -0.03em">2 декабря</span>
+    <span style="font-size: 42px; font-weight: 300; letter-spacing: -0.03em; color: #7F937A">среда</span>
+  </div>
+
+  <div class="glass" style="border-radius: 30px; padding: 22px; display: flex; flex-direction: column; gap: 18px">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 13px; color: #4F6A4E; font-weight: 500">Тренировка № 2</span>
+        <span style="font-size: 22px; font-weight: 600; line-height: 1.2; letter-spacing: -0.01em">Ноги и ягодицы</span>
+      </div>
+      <span style="font-size: 12px; font-weight: 500; background: rgba(255,255,255,0.8); padding: 6px 12px; border-radius: 99px; white-space: nowrap">42 мин</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; justify-content: space-between; font-size: 13px; color: #4A5747">
+        <span>{{ doneCount }} из {{ exTotal }} упражнений</span>
+        <span style="font-weight: 600; color: #29392D">{{ pct }}%</span>
+      </div>
+      <div style="height: 6px; background: rgba(41,57,45,0.1); border-radius: 99px; overflow: hidden">
+        <div style="height: 6px; width: {{ pct }}%; background: #627D60; border-radius: 99px; transition: width .3s"></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 4px 4px 0">
+    <span style="font-size: 20px; font-weight: 600; letter-spacing: -0.01em">Упражнения</span>
+    <span style="font-size: 13px; color: #687565">{{ doneCount }}/{{ exTotal }}</span>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 10px">
+  <sc-for list="{{ ex }}" as="e" hint-placeholder-count="5">
+    <div class="glass" style="border-radius: 26px; overflow: hidden; background: {{ e.bg }}">
+      <button onClick="{{ e.toggle }}" aria-expanded="{{ e.open }}" style="width: 100%; min-height: 68px; background: transparent; border: 0; padding: 12px 14px 12px 12px; display: flex; align-items: center; gap: 12px; text-align: left; color: #29392D">
+        <sc-if value="{{ e.done }}" hint-placeholder-val="{{ false }}">
+          <span style="width: 40px; height: 40px; border-radius: 99px; background: #627D60; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+          </span>
+        </sc-if>
+        <sc-if value="{{ e.notDone }}" hint-placeholder-val="{{ true }}">
+          <span style="width: 40px; height: 40px; border-radius: 99px; background: rgba(255,255,255,0.8); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 14px; font-weight: 600; color: #627D60">{{ e.num }}</span>
+        </sc-if>
+        <span style="flex: 1; display: flex; flex-direction: column; gap: 3px">
+          <span style="font-size: 16px; font-weight: 600">{{ e.name }}</span>
+          <span style="font-size: 13px; color: #5C6A59">{{ e.summary }}</span>
+        </span>
+        <span style="width: 34px; height: 34px; border-radius: 99px; background: #29392D; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: {{ e.chev }}; transition: transform .2s"><path d="M9 6l6 6-6 6"></path></svg>
+        </span>
+      </button>
+
+      <sc-if value="{{ e.open }}" hint-placeholder-val="{{ false }}">
+        <div style="padding: 0 14px 16px; display: flex; flex-direction: column; gap: 10px">
+          <sc-if value="{{ e.hasNote }}" hint-placeholder-val="{{ true }}">
+            <div style="font-size: 13px; background: rgba(255,255,255,0.6); border-radius: 16px; padding: 10px 14px; color: #29392D"><span style="font-weight: 600">Тренер: </span>{{ e.note }}</div>
+          </sc-if>
+
+          <div style="display: grid; grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr) 48px; gap: 8px; align-items: center; font-size: 11px; color: #5C6A59; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; padding-top: 4px">
+            <span style="text-align: center">№</span><span style="text-align: center">Вес, кг</span><span style="text-align: center">Повторы</span><span></span>
+          </div>
+          <sc-for list="{{ e.rows }}" as="r" hint-placeholder-count="3">
+            <div style="display: grid; grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr) 48px; gap: 8px; align-items: center">
+              <span style="font-size: 16px; font-weight: 600; text-align: center; color: {{ r.ncol }}">{{ r.n }}</span>
+              <input value="{{ r.w }}" onChange="{{ r.onW }}" inputmode="decimal" aria-label="Вес, подход {{ r.n }}" style="height: 46px; width: 100%; box-sizing: border-box; border: 1px solid rgba(255,255,255,0.9); border-radius: 99px; background: {{ r.inbg }}; font-size: 17px; font-weight: 500; text-align: center; color: #29392D">
+              <input value="{{ r.r }}" onChange="{{ r.onR }}" inputmode="numeric" aria-label="Повторения, подход {{ r.n }}" style="height: 46px; width: 100%; box-sizing: border-box; border: 1px solid rgba(255,255,255,0.9); border-radius: 99px; background: {{ r.inbg }}; font-size: 17px; font-weight: 500; text-align: center; color: #29392D">
+              <button onClick="{{ r.tog }}" aria-label="{{ r.label }}" aria-pressed="{{ r.d }}" style="width: 46px; height: 46px; justify-self: center; border-radius: 99px; border: 1.5px solid {{ r.cbd }}; background: {{ r.cbg }}; display: flex; align-items: center; justify-content: center; padding: 0; transition: background .2s">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{ r.ccol }}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+              </button>
+            </div>
+          </sc-for>
+
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 4px">
+            <div style="display: flex; gap: 6px">
+              <button onClick="{{ e.addSet }}" style="height: 38px; padding: 0 14px; border-radius: 99px; border: 1px solid rgba(255,255,255,0.9); background: rgba(255,255,255,0.7); color: #29392D; font-size: 13px; font-weight: 500">+ подход</button>
+              <button onClick="{{ e.delSet }}" aria-label="Убрать подход" style="height: 38px; width: 38px; border-radius: 99px; border: 1px solid rgba(255,255,255,0.9); background: rgba(255,255,255,0.7); color: #29392D; font-size: 16px; padding: 0">−</button>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+  </sc-for>
+  </div>
+
+  <button style="height: 60px; border-radius: 99px; border: 0; background: #29392D; color: #FFFFFF; font-size: 16px; font-weight: 500; display: flex; align-items: center; justify-content: space-between; padding: 0 8px 0 26px; margin-top: 4px">
+    Завершить тренировку
+    <span style="width: 44px; height: 44px; border-radius: 99px; background: #A3B59A; display: flex; align-items: center; justify-content: center">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#29392D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+    </span>
+  </button>
+</div>
+</sc-if>
+
+<!-- ============ ПРОГРАММА ============ -->
+<sc-if value="{{ isProgram }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 16px">
+  <sc-if value="{{ impMain }}" hint-placeholder-val="{{ true }}">
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <span style="font-size: 42px; font-weight: 500; letter-spacing: -0.03em; line-height: 1.05; padding: 0 4px">Программа</span>
+
+    <div class="glass" style="border-radius: 26px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+      <span style="font-size: 14px; font-weight: 600">Мои дни в зале</span>
+      <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px">
+        <sc-for list="{{ days }}" as="d" hint-placeholder-count="7">
+          <button onClick="{{ d.tog }}" aria-pressed="{{ d.on }}" aria-label="{{ d.aria }}" style="height: 60px; border-radius: 99px; border: 1px solid rgba(255,255,255,0.9); background: rgba(255,255,255,0.7); color: #29392D; font-size: 12px; font-weight: 600; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px">
+            <span>{{ d.l }}</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="{{ d.hfill }}" stroke="{{ d.hstroke }}" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true" style="transition: fill .2s"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <sc-for list="{{ workouts }}" as="w" hint-placeholder-count="4">
+        <div class="glass" style="border-radius: 24px; padding: 8px 10px 8px 8px; display: flex; align-items: center; gap: 8px">
+          <button onClick="{{ w.open }}" style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; background: transparent; border: 0; padding: 4px; text-align: left; color: #29392D">
+            <span style="width: 42px; height: 42px; border-radius: 99px; background: #A3B59A; color: #29392D; font-weight: 600; font-size: 16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0">{{ w.n }}</span>
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 15px; font-weight: 600">{{ w.name }}</span>
+              <span style="font-size: 12px; color: #5C6A59">{{ w.count }}</span>
+            </span>
+          </button>
+          <button onClick="{{ w.edit }}" aria-label="Редактировать: {{ w.name }}" style="width: 40px; height: 40px; border-radius: 99px; border: 1px solid rgba(255,255,255,0.9); background: rgba(255,255,255,0.85); padding: 0; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#29392D" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"></path></svg>
+          </button>
+        </div>
+      </sc-for>
+    </div>
+
+    <button onClick="{{ goPaste }}" style="height: 60px; border-radius: 99px; border: 0; background: #29392D; color: #FFFFFF; font-size: 15px; font-weight: 500; display: flex; align-items: center; justify-content: space-between; padding: 0 8px 0 24px">
+      Вставить программу
+      <span style="width: 44px; height: 44px; border-radius: 99px; background: #A3B59A; display: flex; align-items: center; justify-content: center">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#29392D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6v3H9zM8 5H6v15h12V5h-2M9 12h6M9 16h4"></path></svg>
+      </span>
+    </button>
+    <button class="glass" style="height: 54px; border-radius: 99px; color: #29392D; font-size: 15px; font-weight: 500">Создать вручную</button>
+
+    <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 6px">
+      <span style="font-size: 13px; color: #5C6A59; font-weight: 600; padding-left: 4px">Архив</span>
+      <div class="glass-soft" style="border-radius: 22px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center">
+        <span style="font-size: 15px; font-weight: 500">Октябрь–ноябрь</span>
+        <span style="font-size: 12px; color: #5C6A59">34 тренировки</span>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ wDetail }}" hint-placeholder-val="{{ false }}">
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <button onClick="{{ wBack }}" class="glass" style="align-self: flex-start; height: 40px; border-radius: 99px; color: #29392D; font-size: 13px; font-weight: 500; padding: 0 16px">‹ Программа</button>
+    <div style="display: flex; align-items: center; gap: 12px; padding: 0 4px">
+      <span style="width: 50px; height: 50px; border-radius: 99px; background: #29392D; color: #FFFFFF; font-weight: 600; font-size: 18px; display: flex; align-items: center; justify-content: center; flex-shrink: 0">{{ wCur.n }}</span>
+      <sc-if value="{{ wView }}" hint-placeholder-val="{{ true }}">
+        <span style="flex: 1; min-width: 0; font-size: 26px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.15">{{ wCur.name }}</span>
+        <button onClick="{{ wStartEdit }}" aria-label="Редактировать тренировку" class="glass" style="width: 44px; height: 44px; border-radius: 99px; padding: 0; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#29392D" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"></path></svg>
+        </button>
+      </sc-if>
+      <sc-if value="{{ wEditing }}" hint-placeholder-val="{{ false }}">
+        <input value="{{ wCur.name }}" onChange="{{ wOnName }}" aria-label="Название тренировки" style="flex: 1; min-width: 0; height: 50px; box-sizing: border-box; border: 1px solid #A3B59A; border-radius: 99px; background: #FFFFFF; font-size: 17px; font-weight: 500; padding: 0 18px; color: #29392D">
+      </sc-if>
+    </div>
+    <span style="font-size: 13px; color: #5C6A59; padding: 0 4px">{{ wCur.count }}</span>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <sc-for list="{{ wExList }}" as="x" hint-placeholder-count="5">
+        <div class="glass" style="border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px">
+          <sc-if value="{{ x.view }}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; justify-content: space-between; gap: 10px; align-items: baseline">
+              <span style="font-size: 15px; font-weight: 600">{{ x.name }}</span>
+              <span style="font-size: 15px; font-weight: 600; white-space: nowrap">{{ x.plan }}</span>
+            </div>
+            <sc-if value="{{ x.hasNote }}" hint-placeholder-val="{{ false }}">
+              <span style="font-size: 12px; color: #5C6A59">{{ x.note }}</span>
+            </sc-if>
+          </sc-if>
+          <sc-if value="{{ x.editing }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; gap: 6px; align-items: center">
+              <input value="{{ x.name }}" onChange="{{ x.onName }}" aria-label="Название упражнения" style="flex: 1; min-width: 0; height: 42px; box-sizing: border-box; border: 1px solid rgba(255,255,255,0.9); border-radius: 99px; background: rgba(255,255,255,0.85); font-size: 14px; font-weight: 500; padding: 0 14px; color: #29392D">
+              <input value="{{ x.plan }}" onChange="{{ x.onPlan }}" aria-label="Подходы и повторы" style="width: 84px; height: 42px; box-sizing: border-box; border: 1px solid rgba(255,255,255,0.9); border-radius: 99px; background: rgba(255,255,255,0.85); font-size: 14px; font-weight: 500; text-align: center; color: #29392D">
+              <button onClick="{{ x.del }}" aria-label="Удалить упражнение" style="width: 36px; height: 36px; border-radius: 99px; border: 0; background: transparent; color: #5C6A59; font-size: 18px; padding: 0; flex-shrink: 0">✕</button>
+            </div>
+            <input value="{{ x.note }}" onChange="{{ x.onNote }}" placeholder="Комментарий тренера" aria-label="Комментарий тренера" style="height: 38px; box-sizing: border-box; border: 1px solid rgba(255,255,255,0.9); border-radius: 99px; background: rgba(255,255,255,0.6); font-size: 13px; padding: 0 14px; color: #29392D">
+          </sc-if>
+        </div>
+      </sc-for>
+    </div>
+
+    <sc-if value="{{ wEditing }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <button onClick="{{ wAddEx }}" class="glass" style="height: 52px; border-radius: 99px; color: #29392D; font-size: 14px; font-weight: 500">+ Добавить упражнение</button>
+        <button onClick="{{ wSave }}" style="height: 60px; border-radius: 99px; border: 0; background: #29392D; color: #FFFFFF; font-size: 15px; font-weight: 500; display: flex; align-items: center; justify-content: space-between; padding: 0 8px 0 24px">
+          Готово
+          <span style="width: 44px; height: 44px; border-radius: 99px; background: #A3B59A; display: flex; align-items: center; justify-content: center">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#29392D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+          </span>
+        </button>
+      </div>
+    </sc-if>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ impPaste }}" hint-placeholder-val="{{ false }}">
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <button onClick="{{ goMain }}" class="glass" style="align-self: flex-start; height: 40px; border-radius: 99px; color: #29392D; font-size: 13px; font-weight: 500; padding: 0 16px">‹ Программа</button>
+    <div style="display: flex; flex-direction: column; line-height: 1.05; padding: 0 4px">
+      <span style="font-size: 36px; font-weight: 500; letter-spacing: -0.03em">Новая</span>
+      <span style="font-size: 36px; font-weight: 300; letter-spacing: -0.03em; color: #7F937A">программа</span>
+    </div>
+    <span style="font-size: 14px; color: #4A5747; padding: 0 4px">Вставь текст программы тренировок</span>
+    <textarea value="{{ impText }}" onChange="{{ onImp }}" aria-label="Текст программы от тренера" class="glass" style="height: 360px; box-sizing: border-box; border-radius: 26px; font-size: 14px; line-height: 1.55; padding: 18px; color: #29392D; resize: none"></textarea>
+    <button onClick="{{ goPreview }}" style="height: 60px; border-radius: 99px; border: 0; background: #29392D; color: #FFFFFF; font-size: 16px; font-weight: 500; display: flex; align-items: center; justify-content: space-between; padding: 0 8px 0 26px">
+      Распознать
+      <span style="width: 44px; height: 44px; border-radius: 99px; background: #A3B59A; display: flex; align-items: center; justify-content: center">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#29392D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+      </span>
+    </button>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ impPreview }}" hint-placeholder-val="{{ false }}">
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <button onClick="{{ goPaste }}" class="glass" style="align-self: flex-start; height: 40px; border-radius: 99px; color: #29392D; font-size: 13px; font-weight: 500; padding: 0 16px">‹ Изменить текст</button>
+    <div style="display: flex; flex-direction: column; line-height: 1.05; padding: 0 4px">
+      <span style="font-size: 36px; font-weight: 500; letter-spacing: -0.03em">Проверьте</span>
+      <span style="font-size: 36px; font-weight: 300; letter-spacing: -0.03em; color: #7F937A">программу</span>
+    </div>
+    <span style="font-size: 14px; color: #4A5747; padding: 0 4px">Нашла 2 тренировки и 8 упражнений. Нажмите на строку, чтобы исправить. Сохраню только после вашей проверки.</span>
+
+    <sc-for list="{{ parsed }}" as="t" hint-placeholder-count="2">
+      <div class="glass" style="border-radius: 26px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+        <span style="font-size: 16px; font-weight: 600; padding: 0 2px 4px">{{ t.title }}</span>
+        <sc-for list="{{ t.rows }}" as="x" hint-placeholder-count="4">
+          <div style="display: flex; flex-direction: column; gap: 3px; padding: 10px 14px; border-radius: 18px; background: {{ x.bg }}; border: 1px {{ x.bstyle }} {{ x.bcol }}">
+            <div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline">
+              <span style="font-size: 14px; font-weight: 600">{{ x.name }}</span>
+              <span style="font-size: 14px; font-weight: 600; white-space: nowrap">{{ x.scheme }}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: #5C6A59">
+              <span>{{ x.comment }}</span>
+              <span style="white-space: nowrap; font-weight: 600; color: {{ x.tagCol }}">{{ x.tag }}</span>
+            </div>
+          </div>
+        </sc-for>
+        <sc-if value="{{ t.hasUnk }}" hint-placeholder-val="{{ true }}">
+          <div style="border: 1px dashed #5C6A59; border-radius: 18px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+            <span style="font-size: 11px; font-weight: 600; color: #5C6A59; letter-spacing: 0.04em">НЕ РАСПОЗНАНО — НЕ ПОТЕРЯЮ</span>
+            <span style="font-size: 14px">«{{ t.unk }}»</span>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap">
+              <button style="height: 36px; padding: 0 14px; border-radius: 99px; border: 0; background: #29392D; color: #FFFFFF; font-size: 12px; font-weight: 500">Сделать комментарием</button>
+              <button style="height: 36px; padding: 0 14px; border-radius: 99px; border: 1px solid rgba(255,255,255,0.9); background: rgba(255,255,255,0.7); color: #29392D; font-size: 12px; font-weight: 500">Сделать упражнением</button>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+    </sc-for>
+
+    <button onClick="{{ goMain }}" style="height: 60px; border-radius: 99px; border: 0; background: #29392D; color: #FFFFFF; font-size: 15px; font-weight: 500; display: flex; align-items: center; justify-content: space-between; padding: 0 8px 0 24px">
+      Сохранить программу
+      <span style="width: 44px; height: 44px; border-radius: 99px; background: #A3B59A; display: flex; align-items: center; justify-content: center">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#29392D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+      </span>
+    </button>
+  </div>
+  </sc-if>
+</div>
+</sc-if>
+
+<!-- ============ КАЛЕНДАРЬ ============ -->
+<sc-if value="{{ isCal }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<sc-if value="{{ calGrid }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 14px">
+  <div style="display: flex; justify-content: space-between; align-items: flex-end; padding: 0 4px">
+    <div style="display: flex; flex-direction: column; line-height: 1.05">
+      <span style="font-size: 42px; font-weight: 500; letter-spacing: -0.03em">{{ monthWord }}</span>
+      <span style="font-size: 42px; font-weight: 300; letter-spacing: -0.03em; color: #7F937A">2026</span>
+    </div>
+    <div style="display: flex; gap: 6px; padding-bottom: 6px">
+      <button onClick="{{ prevMonth }}" aria-label="Предыдущий месяц" class="glass" style="width: 44px; height: 44px; border-radius: 99px; color: #29392D; padding: 0; display: flex; align-items: center; justify-content: center">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#29392D" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+      </button>
+      <button onClick="{{ nextMonth }}" aria-label="Следующий месяц" style="width: 44px; height: 44px; border-radius: 99px; border: 0; background: #29392D; padding: 0; display: flex; align-items: center; justify-content: center">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="glass" style="border-radius: 30px; padding: 16px 12px; display: flex; flex-direction: column; gap: 8px">
+    <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center; font-size: 11px; color: #5C6A59; font-weight: 600; letter-spacing: 0.04em">
+      <span>ПН</span><span>ВТ</span><span>СР</span><span>ЧТ</span><span>ПТ</span><span>СБ</span><span>ВС</span>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px 4px">
+      <sc-for list="{{ cells }}" as="c" hint-placeholder-count="35">
+        <sc-if value="{{ c.blank }}" hint-placeholder-val="{{ false }}"><span></span></sc-if>
+        <sc-if value="{{ c.isDay }}" hint-placeholder-val="{{ true }}">
+          <button onClick="{{ c.pick }}" aria-label="{{ c.aria }}" style="width: 42px; height: 42px; justify-self: center; border-radius: 99px; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 14px; line-height: 1; {{ c.style }}">
+            <span>{{ c.d }}</span>
+            <span style="font-size: 9px; height: 10px; font-weight: 700; margin-top: 1px">{{ c.mark }}</span>
+          </button>
+        </sc-if>
+      </sc-for>
+    </div>
+  </div>
+
+  <div class="glass-soft" style="border-radius: 24px; padding: 14px 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; font-size: 12px; color: #29392D; font-weight: 500">
+    <span style="display: flex; align-items: center; gap: 8px"><span style="width: 18px; height: 18px; border-radius: 99px; background: #627D60"></span>Выполнена</span>
+    <span style="display: flex; align-items: center; gap: 8px"><span style="width: 18px; height: 18px; border-radius: 99px; background: rgba(255,255,255,0.85); border: 1px solid #A3B59A; box-sizing: border-box"></span>Запланирована</span>
+    <span style="display: flex; align-items: center; gap: 8px"><span style="width: 18px; height: 18px; border-radius: 99px; border: 1px dashed #5C6A59; box-sizing: border-box; font-size: 9px; font-weight: 700; color: #5C6A59; display: flex; align-items: center; justify-content: center">✕</span>Пропущена</span>
+    <span style="display: flex; align-items: center; gap: 8px"><span style="width: 18px; height: 18px; border-radius: 99px; background: #29392D"></span>Сегодня</span>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ calDay }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 14px">
+  <button onClick="{{ calBack }}" class="glass" style="align-self: flex-start; height: 40px; border-radius: 99px; color: #29392D; font-size: 13px; font-weight: 500; padding: 0 16px">‹ Календарь</button>
+  <div style="display: flex; flex-direction: column; line-height: 1.05; padding: 0 4px">
+    <span style="font-size: 42px; font-weight: 500; letter-spacing: -0.03em">{{ dayNum }} {{ dayMonth }}</span>
+    <span style="font-size: 42px; font-weight: 300; letter-spacing: -0.03em; color: #7F937A">{{ dayWeek }}</span>
+  </div>
+  <div class="glass" style="border-radius: 26px; padding: 18px 20px; display: flex; flex-direction: column; gap: 4px">
+    <span style="font-size: 18px; font-weight: 600; letter-spacing: -0.01em">{{ dayTitle }}</span>
+    <span style="font-size: 13px; color: #4F6A4E; font-weight: 500">{{ daySub }}</span>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <sc-for list="{{ dayEx }}" as="x" hint-placeholder-count="5">
+      <div class="glass" style="border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; justify-content: space-between; gap: 10px; align-items: baseline">
+          <span style="font-size: 15px; font-weight: 600">{{ x.name }}</span>
+          <span style="font-size: 13px; color: #5C6A59; white-space: nowrap">{{ x.plan }}</span>
+        </div>
+        <sc-if value="{{ x.hasSets }}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-wrap: wrap; gap: 6px">
+            <sc-for list="{{ x.sets }}" as="st" hint-placeholder-count="3">
+              <span style="font-size: 12px; font-weight: 500; background: rgba(163,181,154,0.35); padding: 6px 10px; border-radius: 99px">{{ st.t }}</span>
+            </sc-for>
+          </div>
+        </sc-if>
+      </div>
+    </sc-for>
+  </div>
+  <sc-if value="{{ dayHasBtn }}" hint-placeholder-val="{{ true }}">
+    <button onClick="{{ dayAct }}" style="height: 60px; border-radius: 99px; border: 0; background: #29392D; color: #FFFFFF; font-size: 15px; font-weight: 500; display: flex; align-items: center; justify-content: space-between; padding: 0 8px 0 24px">
+      {{ dayBtn }}
+      <span style="width: 44px; height: 44px; border-radius: 99px; background: #A3B59A; display: flex; align-items: center; justify-content: center">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#29392D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+      </span>
+    </button>
+  </sc-if>
+</div>
+</sc-if>
+
+</div>
+</sc-if>
+
+<!-- ============ ПРОГРЕСС ============ -->
+<sc-if value="{{ isProg }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 14px">
+  <div style="display: flex; flex-direction: column; line-height: 1.05; padding: 0 4px">
+    <span style="font-size: 42px; font-weight: 500; letter-spacing: -0.03em">Мой</span>
+    <span style="font-size: 42px; font-weight: 300; letter-spacing: -0.03em; color: #7F937A">прогресс</span>
+  </div>
+
+  <div class="scroll" style="display: flex; gap: 6px; overflow-x: auto; margin: 0 -18px; padding: 0 18px">
+    <sc-for list="{{ exPills }}" as="p" hint-placeholder-count="3">
+      <button onClick="{{ p.pick }}" aria-pressed="{{ p.on }}" style="height: 42px; flex-shrink: 0; padding: 0 18px; border-radius: 99px; border: 1px solid {{ p.bd }}; background: {{ p.bg }}; color: {{ p.col }}; font-size: 13px; font-weight: 500">{{ p.name }}</button>
+    </sc-for>
+  </div>
+
+  <div class="glass" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-radius: 99px; padding: 4px; gap: 2px">
+    <sc-for list="{{ periods }}" as="p" hint-placeholder-count="5">
+      <button onClick="{{ p.pick }}" aria-pressed="{{ p.on }}" style="height: 38px; border: 0; border-radius: 99px; background: {{ p.bg }}; color: {{ p.col }}; font-size: 12px; font-weight: 500; padding: 0">{{ p.l }}</button>
+    </sc-for>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+    <div style="background: #29392D; color: #FFFFFF; border-radius: 26px; padding: 18px; display: flex; flex-direction: column; gap: 4px; position: relative; overflow: hidden">
+      <div aria-hidden="true" style="position: absolute; width: 100px; height: 100px; border-radius: 50%; background: #627D60; right: -30px; bottom: -40px; filter: blur(20px)"></div>
+      <span style="position: relative; font-size: 12px; color: #D6DECF">Рабочий вес</span>
+      <span style="position: relative; font-size: 30px; font-weight: 500; letter-spacing: -0.02em">{{ curW }}</span>
+      <span style="position: relative; font-size: 11px; color: #D6DECF">{{ curNote }}</span>
+    </div>
+    <div class="glass" style="border-radius: 26px; padding: 18px; display: flex; flex-direction: column; gap: 4px">
+      <span style="font-size: 12px; color: #5C6A59">Прирост</span>
+      <span style="font-size: 30px; font-weight: 500; letter-spacing: -0.02em; color: #4F6A4E">{{ gainKg }}</span>
+      <span style="font-size: 11px; color: #5C6A59">{{ gainPct }}</span>
+    </div>
+  </div>
+
+  <div class="glass" style="border-radius: 28px; padding: 18px 16px; display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+      <span style="font-size: 15px; font-weight: 600">Динамика веса</span>
+    </div>
+    <span style="font-size: 11px; color: #5C6A59">Максимальный вес выполненного подхода за тренировку{{ repNote }}</span>
+    <sc-if value="{{ hasChart }}" hint-placeholder-val="{{ true }}">
+      <svg width="324" height="150" viewBox="0 0 318 150" role="img" aria-label="График рабочего веса">
+        <line x1="0" y1="136" x2="318" y2="136" stroke="rgba(41,57,45,0.12)" stroke-width="1"></line>
+        <line x1="0" y1="75" x2="318" y2="75" stroke="rgba(41,57,45,0.06)" stroke-width="1"></line>
+        <line x1="0" y1="14" x2="318" y2="14" stroke="rgba(41,57,45,0.06)" stroke-width="1"></line>
+        <polygon points="{{ fillPts }}" fill="#A3B59A" fill-opacity="0.35"></polygon>
+        <polyline points="{{ linePts }}" fill="none" stroke="#627D60" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"></polyline>
+        <sc-for list="{{ dots }}" as="p" hint-placeholder-count="6">
+          <circle cx="{{ p.x }}" cy="{{ p.y }}" r="4.5" fill="#FFFFFF" stroke="#29392D" stroke-width="2"></circle>
+        </sc-for>
+      </svg>
+      <div style="display: flex; justify-content: space-between; font-size: 11px; color: #5C6A59"><span>{{ firstDate }} · {{ firstW }}</span><span>{{ lastDate }} · {{ lastW }}</span></div>
+    </sc-if>
+    <sc-if value="{{ noChart }}" hint-placeholder-val="{{ false }}">
+      <div style="height: 120px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 13px; color: #5C6A59; background: rgba(255,255,255,0.5); border-radius: 20px; padding: 0 20px">Пока мало сопоставимых тренировок для графика</div>
+    </sc-if>
+  </div>
+
+  <div class="glass-soft" style="position: relative; border-radius: 26px; padding: 18px; display: flex; align-items: center; gap: 14px; overflow: hidden">
+    <span style="width: 50px; height: 50px; border-radius: 99px; background: #A3B59A; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M9 20h6"></path></svg>
+    </span>
+    <span style="display: flex; flex-direction: column; gap: 2px">
+      <span style="font-size: 12px; color: #4F6A4E; font-weight: 600">Личный рекорд</span>
+      <span style="font-size: 16px; font-weight: 600">{{ prText }}</span>
+    </span>
+  </div>
+
+
+  <div class="glass" style="border-radius: 26px; padding: 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+    <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 26px; font-weight: 500">3</span><span style="font-size: 11px; color: #5C6A59">тренировки на этой неделе</span></span>
+    <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 26px; font-weight: 500">14</span><span style="font-size: 11px; color: #5C6A59">за ноябрь, 2 из них частично</span></span>
+    <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 26px; font-weight: 500">94%</span><span style="font-size: 11px; color: #5C6A59">плана за месяц</span></span>
+    <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 26px; font-weight: 500">17 ч</span><span style="font-size: 11px; color: #5C6A59">в зале за ноябрь</span></span>
+  </div>
+</div>
+</sc-if>
+
+<!-- ============ УПРАЖНЕНИЯ ============ -->
+<sc-if value="{{ isEx }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 14px">
+  <div style="display: flex; flex-direction: column; line-height: 1.05; padding: 0 4px">
+    <span style="font-size: 42px; font-weight: 500; letter-spacing: -0.03em">Мои</span>
+    <span style="font-size: 42px; font-weight: 300; letter-spacing: -0.03em; color: #7F937A">упражнения</span>
+  </div>
+  <label class="glass" style="display: flex; align-items: center; gap: 10px; border-radius: 99px; padding: 5px 16px 5px 5px">
+    <span style="width: 40px; height: 40px; border-radius: 99px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#29392D" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg></span>
+    <input value="{{ query }}" onChange="{{ onQuery }}" placeholder="Поиск по названию" aria-label="Поиск упражнения" style="flex: 1; height: 40px; border: 0; background: transparent; font-size: 15px; color: #29392D; outline: none; min-width: 0">
+  </label>
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <sc-for list="{{ exList }}" as="x" hint-placeholder-count="8">
+      <button class="glass" style="border-radius: 24px; padding: 12px 12px 12px 18px; display: flex; align-items: center; gap: 12px; text-align: left; color: #29392D; min-height: 66px">
+        <span style="flex: 1; display: flex; flex-direction: column; gap: 3px">
+          <span style="font-size: 15px; font-weight: 600">{{ x.name }}</span>
+          <span style="font-size: 12px; color: #5C6A59">{{ x.group }} · {{ x.eq }}</span>
+        </span>
+        <span style="font-size: 11px; color: #29392D; background: rgba(163,181,154,0.45); padding: 6px 10px; border-radius: 99px; white-space: nowrap; font-weight: 500">{{ x.cnt }}</span>
+      </button>
+    </sc-for>
+    <sc-if value="{{ exEmpty }}" hint-placeholder-val="{{ false }}">
+      <span style="font-size: 14px; color: #5C6A59; padding: 12px 4px">Ничего не нашлось</span>
+    </sc-if>
+  </div>
+  <button style="height: 60px; border-radius: 99px; border: 0; background: #29392D; color: #FFFFFF; font-size: 15px; font-weight: 500; display: flex; align-items: center; justify-content: space-between; padding: 0 8px 0 24px">
+    Новое упражнение
+    <span style="width: 44px; height: 44px; border-radius: 99px; background: #A3B59A; display: flex; align-items: center; justify-content: center">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#29392D" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+    </span>
+  </button>
+</div>
+</sc-if>
+
+</div>
+
+<!-- ============ НИЖНЕЕ МЕНЮ ============ -->
+<nav aria-label="Разделы" class="glass" style="position: relative; z-index: 2; flex-shrink: 0; margin: 0 12px 14px; height: 72px; border-radius: 99px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 6px; box-sizing: border-box; background: rgba(255,255,255,0.62)">
+  <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4">
+    <button onClick="{{ t.go }}" aria-current="{{ t.cur }}" style="border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: {{ t.color }}; padding: 0">
+      <span style="width: 40px; height: 32px; border-radius: 99px; background: {{ t.pill }}; color: {{ t.icol }}; display: flex; align-items: center; justify-content: center; transition: background .2s">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ t.d }}"></path></svg>
+      </span>
+      <span style="font-size: 10px; font-weight: {{ t.fw }}">{{ t.label }}</span>
+    </button>
+  </sc-for>
+</nav>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+var empty3 = function () { return [{ w: '', r: '', d: false }, { w: '', r: '', d: false }, { w: '', r: '', d: false }]; };
+this.D = {
+ex: [
+{ id: 'glute', name: 'Ягодичный мост', plan: '4 × 12', note: 'Пауза 1 сек в верхней точке' },
+{ id: 'rdl', name: 'Румынская тяга', plan: '3 × 10', note: '' },
+{ id: 'leg', name: 'Жим ногами', plan: '3 × 12', note: 'Стопы выше на платформе' },
+{ id: 'curl', name: 'Сгибание ног', plan: '3 × 15', note: '' },
+{ id: 'abd', name: 'Отведение ног', plan: '3 × 15–20', note: 'Корпус чуть вперёд' }
+],
+workouts: [
+{ n: 1, name: 'Ноги и ягодицы', count: '5 упражнений' },
+{ n: 2, name: 'Верх тела', count: '6 упражнений' },
+{ n: 3, name: 'Ягодицы и задняя поверхность', count: '5 упражнений' },
+{ n: 4, name: 'Всё тело', count: '6 упражнений' }
+],
+nov: { 2: 'done', 3: 'done', 5: 'done', 6: 'done', 9: 'done', 10: 'partial', 12: 'done', 13: 'missed', 16: 'done', 17: 'done', 19: 'done', 20: 'done', 23: 'done', 24: 'done', 26: 'partial', 27: 'done', 30: 'done' },
+dec: { 2: 'progress', 3: 'planned', 4: 'planned', 7: 'planned', 8: 'planned', 10: 'planned', 11: 'planned', 14: 'planned', 15: 'planned', 17: 'planned', 18: 'planned', 21: 'planned', 22: 'planned', 24: 'planned', 25: 'planned', 28: 'planned', 29: 'planned', 31: 'planned' },
+series: {
+glute: { name: 'Ягодичный мост', pts: [[1, '2 сен', 60, 12], [8, '9 сен', 62.5, 12], [22, '23 сен', 65, 12], [36, '7 окт', 67.5, 10], [50, '21 окт', 70, 12], [64, '4 ноя', 75, 12], [76, '16 ноя', 77.5, 10], [83, '23 ноя', 80, 12], [90, '30 ноя', 80, 12]] },
+leg: { name: 'Жим ногами', pts: [[3, '4 сен', 85, 12], [24, '25 сен', 90, 12], [45, '16 окт', 95, 12], [66, '6 ноя', 100, 12], [83, '23 ноя', 100, 12], [90, '30 ноя', 105, 12]] },
+rdl: { name: 'Румынская тяга', pts: [[64, '4 ноя', 45, 10], [90, '30 ноя', 50, 10]] }
+},
+lib: [
+{ name: 'Ягодичный мост', group: 'Ягодицы', eq: 'Штанга', cnt: '24 раза' },
+{ name: 'Румынская тяга', group: 'Задняя поверхность', eq: 'Штанга', cnt: '9 раз' },
+{ name: 'Жим ногами', group: 'Квадрицепс', eq: 'Платформа 45°', cnt: '18 раз' },
+{ name: 'Сгибание ног', group: 'Бицепс бедра', eq: 'Тренажёр лёжа', cnt: '15 раз' },
+{ name: 'Отведение ног', group: 'Ягодицы', eq: 'Тренажёр', cnt: '21 раз' },
+{ name: 'Тяга верхнего блока', group: 'Спина', eq: 'Блок', cnt: '12 раз' },
+{ name: 'Жим гантелей сидя', group: 'Плечи', eq: 'Гантели', cnt: '11 раз' },
+{ name: 'Гиперэкстензия', group: 'Ягодицы', eq: 'Скамья 45°, свой вес', cnt: '7 раз' }
+]
+};
+this.state = {
+tab: 'today', open: 'leg',
+sets: {
+glute: [{ w: '80', r: '12', d: true }, { w: '80', r: '12', d: true }, { w: '82,5', r: '12', d: true }, { w: '82,5', r: '11', d: true }],
+rdl: [{ w: '50', r: '10', d: true }, { w: '50', r: '10', d: true }, { w: '52,5', r: '8', d: true }],
+leg: [{ w: '105', r: '12', d: true }, { w: '110', r: '10', d: false }, { w: '', r: '', d: false }],
+curl: empty3(), abd: empty3()
+},
+days: { 0: true, 1: true, 3: true, 4: true },
+wnames: { 1: 'Ноги и ягодицы', 2: 'Верх тела', 3: 'Ягодицы и задняя поверхность', 4: 'Всё тело' }, wOpen: null, wEditMode: false,
+wex: {
+1: [{ name: 'Ягодичный мост', plan: '4 × 12', note: 'Пауза 1 сек в верхней точке' }, { name: 'Румынская тяга', plan: '3 × 10', note: '' }, { name: 'Жим ногами', plan: '3 × 12', note: 'Стопы выше на платформе' }, { name: 'Сгибание ног', plan: '3 × 15', note: '' }, { name: 'Отведение ног', plan: '3 × 15–20', note: 'Корпус чуть вперёд' }],
+2: [{ name: 'Тяга верхнего блока', plan: '4 × 10–12', note: '' }, { name: 'Жим гантелей сидя', plan: '3 × 10', note: '' }, { name: 'Тяга гантели в наклоне', plan: '3 × 12', note: 'На каждую руку' }, { name: 'Разведения в стороны', plan: '3 × 15', note: '' }, { name: 'Отжимания от скамьи', plan: '3 × 12', note: '' }, { name: 'Планка', plan: '3 × 40 сек', note: '' }],
+3: [{ name: 'Гиперэкстензия', plan: '3 × 15', note: '' }, { name: 'Ягодичный мост', plan: '4 × 10', note: '' }, { name: 'Румынская тяга', plan: '4 × 8', note: 'Медленно вниз' }, { name: 'Выпады назад', plan: '3 × 12', note: '' }, { name: 'Сгибание ног', plan: '3 × 15', note: '' }],
+4: [{ name: 'Приседания', plan: '4 × 10', note: '' }, { name: 'Тяга верхнего блока', plan: '3 × 12', note: '' }, { name: 'Жим ногами', plan: '3 × 15', note: '' }, { name: 'Жим гантелей лёжа', plan: '3 × 10', note: '' }, { name: 'Отведение ног', plan: '3 × 20', note: '' }, { name: 'Скручивания', plan: '3 × 15', note: '' }]
+},
+imp: 0,
+impText: 'Тренировка 1 (ноги, ягодицы)\n1. Ягодичный мост 4х12, пауза вверху 1 сек\n2. Румынская тяга 3х10\n3. Жим ногами 3х12, ноги выше на платформе\n4. Сгибание ног 3х15\n5. Отведение ног 3 подхода\nРастяжка 10 мин по самочувствию\n\nТренировка 2 (верх)\n1. Тяга верхнего блока 4х10-12\n2. Жим гантелей сидя 3х10\n3. Гиперэкстензия 3х15',
+month: 11, selDay: 2, exSel: 'glute', period: '3m', reps: 'all', query: ''
+};
+}
+upd(id, i, key, val) {
+this.setState(function (s) {
+var sets = Object.assign({}, s.sets);
+var arr = sets[id].slice();
+arr[i] = Object.assign({}, arr[i]);
+arr[i][key] = val;
+sets[id] = arr;
+return { sets: sets };
+});
+}
+renderVals() {
+var self = this, s = this.state, D = this.D;
+var set = function (o) { self.setState(o); };
+var G = '#627D60', GD = '#4F6A4E', T = '#29392D', T2 = '#5C6A59', M = '#A3B59A';
+var GLASS = 'rgba(255,255,255,0.7)', GLB = 'rgba(255,255,255,0.9)';
+
+/* Сегодня */
+var ex = D.ex.map(function (e, idx) {
+var sets = s.sets[e.id];
+var open = s.open === e.id;
+var nDone = sets.filter(function (x) { return x.d; }).length;
+var done = nDone === sets.length;
+return {
+name: e.name, note: e.note, hasNote: !!e.note, num: idx + 1,
+summary: e.plan + (open || nDone ? ' · сделано ' + nDone + ' из ' + sets.length : ''),
+done: done, notDone: !done, open: open,
+bg: done ? 'rgba(163,181,154,0.38)' : 'rgba(255,255,255,0.5)',
+chev: open ? 'rotate(90deg)' : 'none',
+toggle: function () { set({ open: open ? null : e.id }); },
+addSet: function () { var sets2 = Object.assign({}, s.sets); sets2[e.id] = sets.concat([{ w: '', r: '', d: false }]); set({ sets: sets2 }); },
+delSet: function () { if (sets.length < 2) return; var sets2 = Object.assign({}, s.sets); sets2[e.id] = sets.slice(0, -1); set({ sets: sets2 }); },
+rows: sets.map(function (x, i) {
+return {
+n: i + 1, w: x.w, r: x.r, d: x.d,
+onW: function (ev) { self.upd(e.id, i, 'w', ev.target.value); },
+onR: function (ev) { self.upd(e.id, i, 'r', ev.target.value); },
+tog: function () { self.upd(e.id, i, 'd', !x.d); },
+cbg: x.d ? G : GLASS, cbd: x.d ? G : M, ccol: x.d ? '#FFFFFF' : '#C3CFBC',
+inbg: x.d ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.85)',
+ncol: x.d ? G : T,
+label: (x.d ? 'Снять отметку с подхода ' : 'Отметить подход ') + (i + 1)
+};
+})
+};
+});
+var doneCount = D.ex.filter(function (e) { return s.sets[e.id].every(function (x) { return x.d; }); }).length;
+
+/* Программа */
+var dl = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+var days = dl.map(function (l, i) {
+var on = !!s.days[i];
+return { l: l, on: on, hfill: on ? G : 'none', hstroke: on ? G : '#C3CFBC', aria: l + (on ? ', день в зале' : ', выходной'),
+tog: function () { var d = Object.assign({}, s.days); d[i] = !on; set({ days: d }); } };
+});
+var plural = function (k) { var a = k % 10, b = k % 100; return k + (a === 1 && b !== 11 ? ' упражнение' : a >= 2 && a <= 4 && (b < 12 || b > 14) ? ' упражнения' : ' упражнений'); };
+var setWex = function (n, fn) { self.setState(function (st) { var wx = Object.assign({}, st.wex); wx[n] = fn(st.wex[n].slice()); return { wex: wx }; }); };
+var workouts = D.workouts.map(function (w) {
+return { n: w.n, name: s.wnames[w.n], count: plural(s.wex[w.n].length),
+open: function () { set({ wOpen: w.n, wEditMode: false }); },
+edit: function () { set({ wOpen: w.n, wEditMode: true }); } };
+});
+var wn = s.wOpen;
+var wCur = wn ? { n: wn, name: s.wnames[wn], count: plural(s.wex[wn].length) } : { n: '', name: '', count: '' };
+var wExList = wn ? s.wex[wn].map(function (x, i) {
+var fld = function (key) { return function (ev) { var v = ev.target.value; setWex(wn, function (arr) { arr[i] = Object.assign({}, arr[i]); arr[i][key] = v; return arr; }); }; };
+return { name: x.name, plan: x.plan, note: x.note, hasNote: !!x.note, view: !s.wEditMode, editing: s.wEditMode,
+onName: fld('name'), onPlan: fld('plan'), onNote: fld('note'),
+del: function () { setWex(wn, function (arr) { arr.splice(i, 1); return arr; }); } };
+}) : [];
+var ok = function (name, scheme, comment) { return { name: name, scheme: scheme, comment: comment || ' ', tag: 'из базы', tagCol: GD, bg: 'rgba(255,255,255,0.6)', bstyle: 'solid', bcol: 'rgba(255,255,255,0.9)' }; };
+var parsed = [
+{ title: 'Тренировка 1 · Ноги, ягодицы', hasUnk: true, unk: 'Растяжка 10 мин по самочувствию', rows: [
+ok('Ягодичный мост', '4 × 12', 'пауза вверху 1 сек'),
+ok('Румынская тяга', '3 × 10'),
+ok('Жим ногами', '3 × 12', 'ноги выше на платформе'),
+ok('Сгибание ног', '3 × 15'),
+{ name: 'Отведение ног', scheme: '3 × ?', comment: 'Повторы не указаны — впишите', tag: 'уточнить', tagCol: T, bg: 'rgba(255,255,255,0.35)', bstyle: 'dashed', bcol: T2 }
+] },
+{ title: 'Тренировка 2 · Верх', hasUnk: false, unk: '', rows: [
+ok('Тяга верхнего блока', '4 × 10–12'),
+ok('Жим гантелей сидя', '3 × 10'),
+{ name: 'Гиперэкстензия', scheme: '3 × 15', comment: 'нет в базе — будет создано', tag: 'новое', tagCol: T, bg: 'rgba(163,181,154,0.3)', bstyle: 'solid', bcol: 'rgba(255,255,255,0.9)' }
+] }
+];
+
+/* Календарь */
+var isNov = s.month === 10;
+var off = isNov ? 6 : 1, n = isNov ? 30 : 31, st = isNov ? D.nov : D.dec;
+var mName = isNov ? 'ноября' : 'декабря';
+var order = Object.keys(st).map(Number).sort(function (a, b) { return a - b; });
+var wkOf = function (d) { var k = order.indexOf(d); if (k < 0) return null; return isNov ? D.workouts[k % 4] : D.workouts[(k + 1) % 4]; };
+var stLabel = { done: 'выполнена', planned: 'запланирована', progress: 'запланирована', partial: 'выполнена', missed: 'пропущена', rest: 'отдых' };
+var cells = [];
+for (var b = 0; b < off; b++) cells.push({ blank: true, isDay: false });
+for (var d = 1; d <= n; d++) {
+(function (d) {
+var k = st[d] || 'rest';
+var today = !isNov && d === 2;
+var sel = s.selDay === d;
+var css = {
+done: 'background:' + G + ';color:#FFFFFF;border:0;',
+planned: 'background:rgba(255,255,255,0.85);color:' + T + ';border:1px solid ' + M + ';',
+progress: 'background:rgba(255,255,255,0.85);color:' + T + ';border:1px solid ' + M + ';',
+partial: 'background:' + G + ';color:#FFFFFF;border:0;',
+missed: 'background:transparent;color:' + T2 + ';border:1px dashed ' + T2 + ';',
+rest: 'background:transparent;color:' + T2 + ';border:0;'
+}[k];
+var mark = { done: '', planned: '', progress: '', partial: '', missed: '✕', rest: '' }[k];
+if (today) css = 'background:' + T + ';color:#FFFFFF;border:0;';
+css += 'font-weight:500;';
+cells.push({ blank: false, isDay: true, d: d, mark: mark, style: css, aria: d + ' ' + mName + ', ' + stLabel[k] + (today ? ', сегодня' : ''), pick: function () { set({ selDay: d, calOpen: true }); } });
+})(d);
+}
+var sd = s.selDay, sk = st[sd] || 'rest', w = wkOf(sd);
+var W8 = { 'Ягодичный мост': '80', 'Румынская тяга': '50', 'Жим ногами': '105', 'Сгибание ног': '30', 'Отведение ног': '45', 'Тяга верхнего блока': '40', 'Жим гантелей сидя': '10', 'Тяга гантели в наклоне': '12', 'Разведения в стороны': '6', 'Приседания': '50', 'Жим гантелей лёжа': '14', 'Выпады назад': '12' };
+var showRes = sk === 'done' || sk === 'partial';
+var dayEx = w ? s.wex[w.n].map(function (x) {
+var m = /(\d+)\s*×\s*(\d+)/.exec(x.plan); var cnt = m ? +m[1] : 3, reps = m ? +m[2] : 0;
+var sets = [];
+if (showRes) for (var i = 0; i < cnt; i++) sets.push({ t: (W8[x.name] ? W8[x.name] + ' кг' : 'свой вес') + ' × ' + (i === cnt - 1 && reps > 2 ? reps - 2 : reps) });
+return { name: x.name, plan: x.plan, sets: sets, hasSets: showRes };
+}) : [];
+var wdNames = ['понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота', 'воскресенье'];
+var dayTitle = 'День отдыха', daySub = 'Тренировок нет', dayBtn = '', dayAct = function () {};
+if (w) dayTitle = 'Тренировка ' + w.n + ' · ' + s.wnames[w.n];
+if (showRes) { daySub = 'Выполнена · 1 ч 08 мин'; dayBtn = 'Исправить результаты'; }
+if (sk === 'missed') { daySub = 'Пропущена'; dayBtn = 'Перенести на другой день'; }
+if (sk === 'planned') { daySub = 'Запланирована'; dayBtn = 'Перенести на другой день'; }
+if (sk === 'progress') { daySub = 'Сегодня · тренировка идёт'; dayBtn = 'Продолжить тренировку'; dayAct = function () { set({ tab: 'today', calOpen: false }); }; }
+if (sk === 'rest' && !isNov && sd === 1) daySub = 'Тренировку перенесли на 2 декабря';
+
+/* Прогресс */
+var ser = D.series[s.exSel];
+var win = { '1m': 30, '3m': 91, '6m': 183, '1y': 365, 'all': 99999 }[s.period];
+var pts = ser.pts.filter(function (p) { return p[0] >= 92 - win && (s.reps === 'all' || p[3] === 12); });
+var fmt = function (v) { return String(v).replace('.', ','); };
+var hasChart = pts.length >= 2;
+var linePts = '', fillPts = '', dots = [];
+if (hasChart) {
+var ws = pts.map(function (p) { return p[2]; });
+var mn = Math.min.apply(null, ws) - 5, mx = Math.max.apply(null, ws) + 2;
+var xs = function (i) { return 10 + i * (298 / (pts.length - 1)); };
+var ys = function (v) { return 136 - (v - mn) / (mx - mn) * 122; };
+dots = pts.map(function (p, i) { return { x: xs(i).toFixed(1), y: ys(p[2]).toFixed(1) }; });
+linePts = dots.map(function (p) { return p.x + ',' + p.y; }).join(' ');
+fillPts = '10,136 ' + linePts + ' 308,136';
+}
+var first = pts[0], last = pts[pts.length - 1];
+var gainKg = '—', gainPct = 'нужно минимум 2 тренировки';
+if (hasChart && first[2] > 0) {
+var dk = last[2] - first[2];
+gainKg = (dk >= 0 ? '+' : '') + fmt(dk) + ' кг';
+gainPct = (dk >= 0 ? '+' : '') + Math.round(dk / first[2] * 100) + '% · с ' + first[1];
+}
+var best = ser.pts.reduce(function (a, p) { return p[2] > a[2] ? p : a; }, ser.pts[0]);
+var pill = function (on) { return { bg: on ? T : GLASS, col: on ? '#FFFFFF' : T, bd: on ? T : GLB }; };
+var exPills = Object.keys(D.series).map(function (k) { var on = s.exSel === k; return Object.assign({ name: D.series[k].name, on: on, pick: function () { set({ exSel: k }); } }, pill(on)); });
+var periods = [['1m', 'Месяц'], ['3m', '3 мес'], ['6m', 'Полгода'], ['1y', 'Год'], ['all', 'Всё']].map(function (p) { var on = s.period === p[0]; return { l: p[1], on: on, bg: on ? T : 'transparent', col: on ? '#FFFFFF' : T, pick: function () { set({ period: p[0] }); } }; });
+var repPills = [['all', 'Все'], ['12', 'по 12']].map(function (p) { var on = s.reps === p[0]; return Object.assign({ l: p[1], on: on, pick: function () { set({ reps: p[0] }); } }, pill(on)); });
+var hist = ser.pts.slice().reverse().slice(0, 4).map(function (p) { return { d: p[1], t: fmt(p[2]) + ' кг × ' + p[3] }; });
+
+/* Упражнения */
+var q = s.query.trim().toLowerCase();
+var exList = D.lib.filter(function (x) { return !q || x.name.toLowerCase().indexOf(q) >= 0; });
+
+/* Меню */
+var tabDefs = [
+['today', 'Сегодня', 'M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8'],
+['program', 'Программа', 'M9 4h6v3H9zM8 5H6v15h12V5h-2M9 12h6M9 16h4'],
+['calendar', 'Календарь', 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4'],
+['progress', 'Прогресс', 'M4 20h16M5 16l4-4 3 3 7-7M15 8h4v4']
+];
+var tabs = tabDefs.map(function (t) { var on = s.tab === t[0]; return { label: t[1], d: t[2], cur: on ? 'page' : 'false', color: on ? T : T2, icol: on ? '#FFFFFF' : T2, pill: on ? T : 'transparent', fw: on ? '600' : '500', go: function () { set({ tab: t[0], imp: 0, wOpen: null, wEditMode: false, calOpen: false }); } }; });
+
+return {
+tabs: tabs,
+isToday: s.tab === 'today', isProgram: s.tab === 'program', isCal: s.tab === 'calendar', isProg: s.tab === 'progress', isEx: s.tab === 'exercises',
+ex: ex, doneCount: doneCount, exTotal: D.ex.length, pct: Math.round(doneCount / D.ex.length * 100),
+days: days, workouts: workouts, parsed: parsed,
+wDetail: s.imp === 0 && !!wn, wView: !s.wEditMode, wEditing: s.wEditMode, wCur: wCur, wExList: wExList,
+wBack: function () { set({ wOpen: null, wEditMode: false }); },
+wStartEdit: function () { set({ wEditMode: true }); },
+wSave: function () { set({ wEditMode: false }); },
+wOnName: function (ev) { var nm = Object.assign({}, s.wnames); nm[wn] = ev.target.value; set({ wnames: nm }); },
+wAddEx: function () { setWex(wn, function (arr) { return arr.concat([{ name: '', plan: '3 × 12', note: '' }]); }); },
+impMain: s.imp === 0 && !wn, impPaste: s.imp === 1, impPreview: s.imp === 2, impText: s.impText,
+onImp: function (ev) { set({ impText: ev.target.value }); },
+goPaste: function () { set({ imp: 1 }); }, goPreview: function () { set({ imp: 2 }); }, goMain: function () { set({ imp: 0 }); },
+monthWord: isNov ? 'Ноябрь' : 'Декабрь', cells: cells,
+prevMonth: function () { set({ month: 10, selDay: 26 }); }, nextMonth: function () { set({ month: 11, selDay: 2 }); },
+calGrid: !s.calOpen, calDay: !!s.calOpen, calBack: function () { set({ calOpen: false }); },
+dayNum: sd, dayMonth: mName, dayWeek: wdNames[(off + sd - 1) % 7], dayEx: dayEx,
+dayTitle: dayTitle, daySub: daySub, dayHasBtn: !!dayBtn, dayBtn: dayBtn, dayAct: dayAct,
+exPills: exPills, periods: periods, repPills: repPills,
+repNote: s.reps === '12' ? ', только подходы на 12 повторений' : '',
+curW: fmt(ser.pts[ser.pts.length - 1][2]) + ' кг', curNote: 'последний раз ' + ser.pts[ser.pts.length - 1][1],
+gainKg: gainKg, gainPct: gainPct, hasChart: hasChart, noChart: !hasChart,
+linePts: linePts, fillPts: fillPts, dots: dots,
+firstDate: first ? first[1] : '', firstW: first ? fmt(first[2]) + ' кг' : '', lastDate: last ? last[1] : '', lastW: last ? fmt(last[2]) + ' кг' : '',
+prText: fmt(best[2]) + ' кг × ' + best[3] + ' · ' + best[1],
+hist: hist, spanText: 'Впервые ' + ser.pts[0][1] + ' · последний раз ' + ser.pts[ser.pts.length - 1][1] + ' · всего ' + ser.pts.length + ' тренировок',
+query: s.query, onQuery: function (ev) { set({ query: ev.target.value }); }, exList: exList, exEmpty: exList.length === 0
+};
+}
+}
+</script>
+</body>
+</html>
