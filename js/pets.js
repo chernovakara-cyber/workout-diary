@@ -2,8 +2,8 @@
 import { esc, attrs, icon } from './ui.js';
 
 const PETS = [
-  ['crested', 'ДИНАСТИЯЯЯЯЯ'], ['cat', 'Мяускул'], ['lamb', 'Ягнодица'],
-  ['maltipoo', 'Мальтипамп'], ['bull', 'Быцепс'], ['bear', 'Мишца'],
+  ['cat', 'Мяускул'], ['lamb', 'Ягнодица'], ['maltipoo', 'Мальтипамп'],
+  ['bull', 'Быцепс'], ['crested', 'ДИНАСТИЯЯЯЯЯ'], ['bear', 'Мишца'],
 ];
 const img = (id) => `<img src="img/pets/${id}.webp" alt="" draggable="false">`;
 
