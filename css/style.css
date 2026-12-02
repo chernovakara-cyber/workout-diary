@@ -57,6 +57,7 @@ svg { display: block; flex-shrink: 0; }
 .pets { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
 .pets button { background: var(--light); border: 2px solid transparent; border-radius: var(--r-s); padding: 10px 6px; display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12px; font-weight: 500; line-height: 1.2; }
 .pets button[aria-pressed=true] { border-color: var(--green); } .pets img { height: 104px; max-width: 100%; object-fit: contain; object-position: bottom; }
+.pets .tight { font-size: clamp(8px, 2.6vw, 11px); white-space: nowrap; }
 @keyframes pet-in { from { transform: translateY(16px) scale(.94); opacity: 0; } }
 
 .line { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
