@@ -96,6 +96,48 @@ test('Пустая сессия не сохраняется, лишний под
   eq(s.sessions[e.id].items[0].results.length, 4);
   eq(M.activeProgram(s).workouts[0].items[0].sets, 3);
 });
+test('Повторы из плана', () => {
+  const f = (reps) => [0, 1, 2, 3].map((j) => M.plannedReps({ reps }, j));
+  eq([f('12'), f('10–12'), f('12–10–8'), f('12/10/8/6'), f('40 сек'), f('до отказа'), f('')],
+    [[12, 12, 12, 12], [10, 10, 10, 10], [12, 10, 8, 8], [12, 10, 8, 6], [40, 40, 40, 40], [null, null, null, null], [null, null, null, null]]);
+});
+test('Подставленные повторы — ещё не результат', () => {
+  const s = make(1, [2]);
+  const e = on(s, T);
+  eq([M.viewSession(s, e).items[0].results.map((r) => r.r), !!s.sessions[e.id], M.isDone(M.viewSession(s, e))], [[12, 12, 12], false, false]);
+  M.addSet(s, e.id, 0);
+  eq(s.sessions[e.id].items[0].results[3].r, 12);
+  M.removeSet(s, e.id, 0);
+  eq(!!s.sessions[e.id], false);
+});
+test('«Упражнение сделано»: все подходы, только отмеченные, возврат', () => {
+  const s = make(1, [2]);
+  const e = on(s, T);
+  const it = () => M.viewSession(s, e).items[0];
+  M.completeItem(s, e.id, 0, 5);
+  eq([M.itemDone(it()), M.doneSets(it())], [true, 3]);
+  M.reopenItem(s, e.id, 0);
+  eq([M.itemDone(it()), !!s.sessions[e.id]], [false, false]);
+  M.toggleSet(s, e.id, 0, 0, 5);
+  M.closeItem(s, e.id, 0);
+  eq([M.itemDone(it()), M.doneSets(it())], [true, 1]);
+  eq(importData(JSON.stringify(exportData(s))).sessions[e.id].items[0].closed, true);
+  M.reopenItem(s, e.id, 0);
+  eq([M.itemDone(it()), M.doneSets(it())], [false, 1]);
+  M.closeItem(s, e.id, 0);
+  M.toggleSet(s, e.id, 0, 0, 5);
+  eq(M.itemDone(it()), false, 'сняли галочку — снова в работе');
+});
+test('Начатая в старой версии тренировка получает повторы один раз', () => {
+  const s = make(1, [2]);
+  const e = on(s, T);
+  M.setResult(s, e.id, 0, 0, { w: 50, r: null });
+  M.fillPlannedReps(s, T);
+  eq(s.sessions[e.id].items[0].results[0], { w: 50, r: 12, done: false, at: null });
+  M.setResult(s, e.id, 0, 0, { r: null });
+  M.fillPlannedReps(s, T);
+  eq(s.sessions[e.id].items[0].results[0].r, null);
+});
 test('Длительность: от первой до последней галочки, правка задним числом не влияет', () => {
   const s = make(1, [2]);
   const e = on(s, T);

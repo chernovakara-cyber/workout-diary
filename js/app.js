@@ -260,13 +260,33 @@ const actions = {
   'add-set': (d) => { const [id, i] = num(d); ui.open = { id, i }; M.addSet(s, id, i); commit(); },
   async 'del-set'(d) {
     const [id, i] = num(d);
-    const last = M.viewSession(s, s.entries[id]).items[i].results.at(-1);
-    if ((last.done || last.w !== null || last.r !== null)
+    const it = M.viewSession(s, s.entries[id]).items[i];
+    const last = it.results.at(-1);
+    if (!M.isUntouched(it, last, it.results.length - 1) && (last.done || last.w !== null || last.r !== null)
       && await ask('Убрать подход?', `В нём уже записано: ${M.setText(last, '')}.`, [['yes', 'Убрать', 'main'], ['no', 'Оставить', 'plain']]) !== 'yes') return;
     ui.open = { id, i };
     M.removeSet(s, id, i);
     commit();
   },
+  async 'ex-done'(d) {
+    const [id, i] = num(d);
+    const it = M.viewSession(s, s.entries[id]).items[i];
+    const n = M.doneSets(it);
+    let a = 'all';
+    if (n) {
+      a = await ask('Отмечены не все подходы', `Отмечено ${n} из ${it.results.length}. Остальные тоже сделаны?`,
+        [['all', 'Да, отметить все', 'main'], ['close', `Нет, закончить: сделано ${n}`, 'plain']]);
+    }
+    if (!a) return;
+    if (a === 'all') M.completeItem(s, id, i, stamp(id)); else M.closeItem(s, id, i);
+    ui.open = null; // раскроется следующее несделанное
+    document.activeElement?.blur();
+    commit();
+    const next = document.querySelector('.ex-head[aria-expanded=true]') || document.querySelectorAll('.ex-head')[i];
+    const top = next.getBoundingClientRect().top;
+    if (top < 80 || top > innerHeight * 0.5) window.scrollTo({ top: scrollY + top - 90, behavior: 'smooth' });
+  },
+  'ex-reopen'(d) { const [id, i] = num(d); ui.open = { id, i }; M.reopenItem(s, id, i); commit(); },
   finish(d) {
     if (!M.isDone(s.sessions[d.id])) { toast('Отметь галочкой хотя бы один подход'); return; }
     M.finishSession(s, d.id, Date.now());
@@ -459,6 +479,7 @@ function newDay() {
   const end = M.HORIZON_DAYS;
   const until = toKey(new Date(Date.now() + end * 864e5));
   M.syncSchedule(s, today, until);
+  M.fillPlannedReps(s, today);
   save();
   render();
 }

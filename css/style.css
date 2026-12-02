@@ -110,6 +110,9 @@ svg { display: block; flex-shrink: 0; }
 .tick { width: 46px; height: 46px; justify-self: center; border-radius: 50%; border: 1.5px solid var(--sage); background: rgba(255,255,255,.7); color: #C3CFBC; display: grid; place-items: center; }
 .tick[aria-pressed=true] { background: var(--green); border-color: var(--green); color: #fff; }
 
+.btn-done { min-height: 50px; border-radius: var(--pill); background: var(--green-d); color: #fff; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 4px; }
+.ex-done { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 50px; margin-top: 4px; } .ex-done span { display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--green-d); }
+
 .chips span { font-size: 12px; font-weight: 500; background: rgba(163,181,154,.35); padding: 6px 10px; border-radius: var(--pill); }
 .pick { border-radius: 24px; padding: 12px; display: flex; align-items: center; gap: 14px; text-align: left; width: 100%; }
 
