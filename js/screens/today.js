@@ -1,6 +1,7 @@
 import { esc, title, primary, secondary, attrs, durationText, exercisesText } from '../ui.js';
 import { dayMonth, weekday, WEEKDAYS, shortDate } from '../dates.js';
 import { activeProgram, entriesOn, viewSession, itemDone, duration, entryPlan, nextPlanned } from '../model.js';
+import { petButton } from '../pets.js';
 import { exerciseCards, readOnlyCards, noteCard, workoutLabel } from './workout.js';
 
 export function pickEntry(s, day, ui) {
@@ -25,7 +26,9 @@ export function chooser(s, date, today) {
 }
 
 export function todayScreen({ s, ui, today, day }) {
-  const head = title(dayMonth(day), WEEKDAYS[weekday(day)]);
+  const date = dayMonth(day);
+  const dow = WEEKDAYS[weekday(day)];
+  const head = `<header class="today-head">${title(date, dow, Math.max(date.length, dow.length) > 10 ? 'long' : '')}${petButton(s.meta.main.pet)}</header>`;
   const p = activeProgram(s);
   const list = entriesOn(s, day);
   const e = pickEntry(s, day, ui);
