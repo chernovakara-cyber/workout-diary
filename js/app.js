@@ -8,6 +8,7 @@ import { morph, esc, icon, attrs, ask, sheet, toast, plural } from './ui.js';
 import { todayScreen, openIndex } from './screens/today.js';
 import { calendarScreen, dayScreen, editResultsScreen, monthGrid } from './screens/calendar.js';
 import * as P from './screens/program.js';
+import { finishView } from './screens/finish.js';
 import { petPicker } from './pets.js';
 import { progressScreen } from './screens/progress.js';
 
@@ -298,8 +299,10 @@ const actions = {
     if (!M.isDone(s.sessions[d.id])) { toast('Отметь галочкой хотя бы один подход'); return; }
     M.finishSession(s, d.id, Date.now());
     ui.entry = d.id;
+    document.activeElement?.blur();
     commit();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo(0, 0);
+    sheet(() => finishView(s, s.sessions[d.id]), { cls: 'finish' });
   },
   resume: (d) => { M.resumeSession(s, d.id); ui.open = null; commit(); },
   'pick-entry': (d) => { ui.entry = d.id; render(); },

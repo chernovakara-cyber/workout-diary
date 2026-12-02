@@ -73,10 +73,10 @@ export function morph(root, html) {
 
 // ---------- Лист снизу ----------
 /** Показывает лист. render(close) → html; возвращает то, что передали в close. */
-export function sheet(render, { onAct, onInput } = {}) {
+export function sheet(render, { onAct, onInput, cls = '' } = {}) {
   return new Promise((resolve) => {
     const d = document.createElement('dialog');
-    d.className = 'sheet';
+    d.className = `sheet ${cls}`;
     const inner = document.createElement('div');
     inner.className = 'sheet-in';
     d.append(inner);

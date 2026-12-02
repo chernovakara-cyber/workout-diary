@@ -43,6 +43,20 @@ export function progress(s, exerciseId, period, today) {
   };
 }
 
+/** Упражнения, где вес в этой тренировке больше, чем во всех остальных. Первый записанный вес рекордом не считается. */
+export function newRecords(s, x) {
+  const out = [];
+  for (const id of new Set(x.items.map((i) => i.exerciseId))) {
+    const pts = series(s, id);
+    const now = pts.find((p) => p.id === x.id);
+    const before = pts.filter((p) => p.id !== x.id);
+    if (!now || !before.length) continue;
+    const gain = Math.round((now.w - Math.max(...before.map((p) => p.w))) * 1000) / 1000;
+    if (gain > 0) out.push({ name: s.exercises[id].name, w: now.w, gain });
+  }
+  return out.sort((a, b) => b.gain - a.gain);
+}
+
 /** Упражнения с выполненными подходами, недавние первыми. */
 export function trainedExercises(s) {
   const last = new Map();
