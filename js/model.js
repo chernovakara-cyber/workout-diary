@@ -249,6 +249,28 @@ export const nextPlanned = (s, today, workoutId) => Object.values(s.entries)
   .filter((e) => e.workoutId === workoutId && e.date > today && !s.sessions[e.id])
   .sort((a, b) => (a.date < b.date ? -1 : 1))[0] || null;
 
+/**
+ * Другая тренировка вместо выбранной. Обычно две тренировки меняются днями.
+ * Начатая остаётся на месте с записями, другая встаёт рядом. Добавленная вне расписания просто заменяется.
+ */
+export function switchWorkout(s, today, id, workoutId) {
+  const e = s.entries[id];
+  const here = entriesOn(s, e.date).find((o) => o.workoutId === workoutId && !s.sessions[o.id]?.finishedAt);
+  if (here) return { kind: 'here', id: here.id };
+  const started = !!s.sessions[id];
+  if (!started && !e.slotDate) {
+    put(s, 'entries', { ...e, workoutId, idx: activeProgram(s).workouts.findIndex((w) => w.id === workoutId), snap: null });
+    return { kind: 'replaced', id };
+  }
+  const next = nextPlanned(s, today, workoutId);
+  if (!next) return { kind: 'added', id: addExtra(s, today, workoutId, e.date).id };
+  const date = next.date;
+  moveEntry(s, today, next.id, e.date);
+  if (started) return { kind: 'added', id: next.id };
+  moveEntry(s, today, id, date);
+  return { kind: 'swapped', id: next.id, date };
+}
+
 // ---------- Выполнение ----------
 
 /**
