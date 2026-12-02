@@ -1,7 +1,7 @@
 import { esc, title, primary, secondary, attrs, durationText, exercisesText } from '../ui.js';
 import { dayMonth, weekday, WEEKDAYS, shortDate } from '../dates.js';
 import { activeProgram, entriesOn, viewSession, itemDone, duration, entryPlan, nextPlanned } from '../model.js';
-import { petButton } from '../pets.js';
+import { hasPet, petFigure, petAdd } from '../pets.js';
 import { exerciseCards, readOnlyCards, noteCard, workoutLabel } from './workout.js';
 
 export function pickEntry(s, day, ui) {
@@ -26,20 +26,22 @@ export function chooser(s, date, today) {
 }
 
 export function todayScreen({ s, ui, today, day }) {
+  const pet = hasPet(s.meta.main.pet) ? petFigure(s.meta.main.pet) : '';
   const date = dayMonth(day);
   const dow = WEEKDAYS[weekday(day)];
-  const head = `<header class="today-head">${title(date, dow, Math.max(date.length, dow.length) > 10 ? 'long' : '')}${petButton(s.meta.main.pet)}</header>`;
+  const head = `<header class="today-head">${title(date, dow, Math.max(date.length, dow.length) > (pet ? 9 : 10) ? 'long' : '')}${pet ? '' : petAdd()}</header>`;
+  const cardCls = `glass card ${pet ? 'with-pet' : ''}`;
   const p = activeProgram(s);
   const list = entriesOn(s, day);
   const e = pickEntry(s, day, ui);
 
   if (!e) {
     if (!p) {
-      return `${head}<section class="glass card"><h2>Программы пока нет</h2><p class="muted">Вставь сообщение тренера, и тренировки появятся здесь и в календаре.</p></section>
+      return `${head}<section class="${cardCls}">${pet}<h2>Программы пока нет</h2><p class="muted">Вставь сообщение тренера, и тренировки появятся здесь и в календаре.</p></section>
         ${primary('Вставить программу', 'go', { to: '#/program/paste' }, 'paste')}${secondary('Создать вручную', 'manual')}`;
     }
     const noDays = !s.meta.main.gymDays.some(Boolean);
-    return `${head}<section class="glass card"><h2>${noDays ? 'Дни в зале не выбраны' : 'День отдыха'}</h2>
+    return `${head}<section class="${cardCls}">${pet}<h2>${noDays ? 'Дни в зале не выбраны' : 'День отдыха'}</h2>
       <p class="muted">${noDays ? 'Отметь их, и тренировки сами встанут в календарь.' : 'Если всё-таки идёшь в зал, выбери тренировку.'}</p></section>
       ${noDays ? primary('Выбрать дни', 'go', { to: '#/program' }) : ''}
       ${p.workouts.length ? `<h2 class="sub">Провести сегодня</h2>${chooser(s, day, today)}` : ''}`;
@@ -52,21 +54,21 @@ export function todayScreen({ s, ui, today, day }) {
   const time = durationText(duration(x));
   const tabs = list.length > 1 ? `<div class="pills">${list.map((o) => `<button class="pill" aria-pressed="${o.id === e.id}" ${attrs('pick-entry', { id: o.id })}>${esc(workoutLabel(s.sessions[o.id] || entryPlan(s, o)))}</button>`).join('')}</div>` : '';
 
-  const card = `<section class="glass card">
+  const card = `<section class="${cardCls}">
     <div class="line top"><div><span class="over">Тренировка № ${x.no}</span>${x.name ? `<h2>${esc(x.name)}</h2>` : ''}</div>${time ? `<span class="badge">${time}</span>` : ''}</div>
     <div><div class="line small"><span>${done} из ${total} ${total % 10 === 1 && total % 100 !== 11 ? 'упражнения' : 'упражнений'}</span><b>${pct}%</b></div>
-    <div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Выполнено"><i style="width:${pct}%"></i></div></div>
+    <div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Выполнено"><i style="width:${pct}%"></i></div></div>${pet}
   </section>`;
 
   if (x.finishedAt) {
-    return `${head}${tabs}${card}<h2 class="sub">Тренировка завершена</h2>${readOnlyCards(x.items, true)}
+    return `${head}${card}${tabs}<h2 class="sub">Тренировка завершена</h2>${readOnlyCards(x.items, true)}
       ${primary('Исправить результаты', 'go', { to: `#/today/edit/${e.id}` }, 'pencil')}
       ${done < total ? secondary('Продолжить тренировку', 'resume', { id: e.id }) : ''}`;
   }
   if (!total) {
-    return `${head}${tabs}${card}<p class="muted pad">В этой тренировке пока нет упражнений.</p>${primary('Добавить упражнения', 'go', { to: `#/program/w/${e.workoutId}/edit` })}`;
+    return `${head}${card}${tabs}<p class="muted pad">В этой тренировке пока нет упражнений.</p>${primary('Добавить упражнения', 'go', { to: `#/program/w/${e.workoutId}/edit` })}`;
   }
-  return `${head}${tabs}${card}${noteCard(x.note)}
+  return `${head}${card}${tabs}${noteCard(x.note)}
     <div class="line pad"><h2 class="sub">Упражнения</h2><span class="muted">${done}/${total}</span></div>
     ${exerciseCards(x, openIndex(x, ui))}
     ${primary('Завершить тренировку', 'finish', { id: e.id })}`;
