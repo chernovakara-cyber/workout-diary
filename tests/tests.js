@@ -223,6 +223,26 @@ test('Ввод веса', () => {
 test('Даты: високосный год и границы', () => {
   eq([D.addDays('2028-02-28', 1), D.addMonths('2026-12', 1), D.monthEnd('2027-02'), D.weekday(T), S.periodStart('1m', '2027-03-31')], ['2028-02-29', '2027-01', '2027-02-28', 2, '2027-02-28']);
 });
+test('Другая тренировка сегодня: обмен днями, возврат, начатая остаётся, без дублей', () => {
+  const s = make(4, [0, 2, 4]);
+  const w = (n) => M.activeProgram(s).workouts[n - 1].id;
+  const a = on(s, T);
+  const r = M.switchWorkout(s, T, a.id, w(3));
+  eq([r.kind, r.date], ['swapped', '2026-12-07']);
+  const want = ['12-04:2', '12-07:1', '12-09:4', '12-11:1'];
+  eq(sched(s, T, '2026-12-11').sort(), ['12-02:3', ...want], 'обмен');
+  M.setGymDays(s, T, days(0, 2, 4));
+  eq(sched(s, T, '2026-12-11').sort(), ['12-02:3', ...want], 'после пересборки');
+  M.switchWorkout(s, T, r.id, w(1));
+  eq(sched(s, T, '2026-12-11'), ['12-02:1', '12-04:2', '12-07:3', '12-09:4', '12-11:1'], 'возврат');
+  log(s, a, 0, 0, 50, 12);
+  eq(M.switchWorkout(s, T, a.id, w(2)).kind, 'added');
+  eq(sched(s, T, '2026-12-07').sort(), ['12-02:1', '12-02:2', '12-07:3'], 'начатая на месте');
+  eq(s.sessions[a.id].items[0].results[0].w, 50);
+  eq(M.switchWorkout(s, T, a.id, w(2)).kind, 'here');
+  const x = M.addExtra(s, T, w(4), '2026-12-03');
+  eq([M.switchWorkout(s, T, x.id, w(3)).kind, sched(s, '2026-12-03', '2026-12-03')], ['replaced', ['12-03:3']]);
+});
 test('Новые рекорды: только вес выше прошлых, первый раз не считается', () => {
   const s = make(1, [0, 2, 4], [ex('Жим'), ex('Мост'), ex('Тяга'), ex('Присед')]);
   const [a, b] = [on(s, T), on(s, '2026-12-04')];

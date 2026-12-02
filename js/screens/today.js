@@ -1,4 +1,4 @@
-import { esc, title, primary, secondary, attrs, durationText, exercisesText } from '../ui.js';
+import { esc, icon, title, primary, secondary, attrs, durationText, exercisesText } from '../ui.js';
 import { dayMonth, weekday, WEEKDAYS, shortDate } from '../dates.js';
 import { activeProgram, entriesOn, viewSession, itemDone, duration, entryPlan, nextPlanned } from '../model.js';
 import { hasPet, petFigure, petAdd } from '../pets.js';
@@ -23,6 +23,19 @@ export function chooser(s, date, today) {
     return `<button class="glass pick" ${attrs('pick-workout', { w: w.id, date })}><span class="num">${i + 1}</span>
       <span class="ex-text"><b>${esc(w.name || `Тренировка ${i + 1}`)}</b><small>${exercisesText(w.items.length)}${next ? ` · в плане ${shortDate(next.date, today)}` : ''}</small></span></button>`;
   }).join('')}</div>`;
+}
+
+/** Лист «Какая сегодня тренировка?» */
+export function switcher(s, today, e) {
+  const started = !!s.sessions[e.id];
+  return `<h2>Какая сегодня тренировка?</h2>
+    <p>${started ? 'Эта уже начата. Её записи сохранятся, а выбранная встанет рядом.' : e.slotDate ? 'Выбранная встанет на сегодня, а эта — на её день.' : 'Выбранная встанет вместо этой.'}</p>
+    ${activeProgram(s).workouts.map((w, i) => {
+    const now = w.id === e.workoutId;
+    const next = nextPlanned(s, today, w.id);
+    return `<button class="pick" aria-pressed="${now}" ${attrs('close', { value: w.id })}><span class="num">${i + 1}</span>
+      <span class="ex-text"><b>${esc(w.name || `Тренировка ${i + 1}`)}</b><small>${exercisesText(w.items.length)}${now ? ' · стоит сейчас' : next ? ` · в плане ${shortDate(next.date, today)}` : ''}</small></span></button>`;
+  }).join('')}`;
 }
 
 export function todayScreen({ s, ui, today, day }) {
@@ -54,8 +67,9 @@ export function todayScreen({ s, ui, today, day }) {
   const time = durationText(duration(x));
   const tabs = list.length > 1 ? `<div class="pills">${list.map((o) => `<button class="pill" aria-pressed="${o.id === e.id}" ${attrs('pick-entry', { id: o.id })}>${esc(workoutLabel(s.sessions[o.id] || entryPlan(s, o)))}</button>`).join('')}</div>` : '';
 
+  const canSwitch = !x.finishedAt && p?.id === e.programId && p.workouts.length > 1;
   const card = `<section class="${cardCls}">
-    <div class="line top"><div><span class="over">Тренировка № ${x.no}</span>${x.name ? `<h2>${esc(x.name)}</h2>` : ''}</div>${time ? `<span class="badge">${time}</span>` : ''}</div>
+    <div class="line top"><div>${canSwitch ? `<button class="over switch" ${attrs('switch', { id: e.id })} aria-label="Тренировка № ${x.no}. Выбрать другую">Тренировка № ${x.no}${icon('down', 15)}</button>` : `<span class="over">Тренировка № ${x.no}</span>`}${x.name ? `<h2>${esc(x.name)}</h2>` : ''}</div>${time ? `<span class="badge">${time}</span>` : ''}</div>
     <div><div class="line small"><span>${done} из ${total} ${total % 10 === 1 && total % 100 !== 11 ? 'упражнения' : 'упражнений'}</span><b>${pct}%</b></div>
     <div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Выполнено"><i style="width:${pct}%"></i></div></div>${pet}
   </section>`;

@@ -5,7 +5,7 @@ import { parseProgram, itemIncomplete } from './parser.js';
 import { exportData, importData } from './backup.js';
 import { trainedExercises } from './stats.js';
 import { morph, esc, icon, attrs, ask, sheet, toast, plural } from './ui.js';
-import { todayScreen, openIndex } from './screens/today.js';
+import { todayScreen, openIndex, switcher } from './screens/today.js';
 import { calendarScreen, dayScreen, editResultsScreen, monthGrid } from './screens/calendar.js';
 import * as P from './screens/program.js';
 import { finishView } from './screens/finish.js';
@@ -305,6 +305,23 @@ const actions = {
     sheet(() => finishView(s, s.sessions[d.id]), { cls: 'finish' });
   },
   resume: (d) => { M.resumeSession(s, d.id); ui.open = null; commit(); },
+  async switch(d) {
+    const e = s.entries[d.id];
+    const w = await sheet(() => switcher(s, today, e));
+    if (!w || w === e.workoutId) return;
+    const r = M.switchWorkout(s, today, d.id, w);
+    ui.entry = r.id;
+    ui.open = null;
+    commit();
+    window.scrollTo(0, 0);
+    if (r.kind === 'added') toast('Теперь сегодня две тренировки');
+    if (r.kind === 'swapped') {
+      toast(`Поменяли местами: прежняя теперь ${shortDate(r.date, today)}`, { label: 'Вернуть', run: () => {
+        if (s.sessions[r.id]) { toast('Тренировка уже начата'); return; }
+        M.switchWorkout(s, today, r.id, e.workoutId); ui.entry = d.id; commit();
+      } });
+    }
+  },
   'pick-entry': (d) => { ui.entry = d.id; render(); },
   'open-today': (d) => { ui.entry = d.id; go('#/today'); },
   async 'pick-workout'({ w, date }) {
