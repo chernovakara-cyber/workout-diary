@@ -253,7 +253,7 @@ test('Поднятый вес: только отмеченное, планка �
   eq(U.kgText(12400), '12\u00a0400 кг');
   eq([U.inUnits(4200).text, U.inUnits(105).text, U.inUnits(10).text, U.inUnits(12).text], ['840 котов', '21 кот', '2 кота', '2,4 кота']);
   eq(U.inUnits(0), null);
-  for (const p of ['crested', 'cat', 'lamb', 'maltipoo', 'bull', 'bear']) for (const m of ['go', 'rest', 'done']) if (!U.phrase(p, m, T, 5)) throw new Error(p + m);
+  for (const p of ['crested', 'cat', 'lamb', 'maltipoo']) for (const m of ['go', 'rest', 'done']) if (!U.phrase(p, m, T, 5)) throw new Error(p + m);
 });
 test('Новые рекорды: только вес выше прошлых, первый раз не считается', () => {
   const s = make(1, [0, 2, 4], [ex('Жим'), ex('Мост'), ex('Тяга'), ex('Присед')]);
