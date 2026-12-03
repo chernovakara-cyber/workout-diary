@@ -66,9 +66,9 @@ svg { display: block; flex-shrink: 0; }
 .pet[data-k=pet-crested] { right: 2px; width: calc(var(--pet-w) * 1.16); }
 .pet:active img { transform: scale(1.03, .97); }
 .pet-add { width: 84px; height: 84px; border-radius: 28px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11px; font-weight: 500; line-height: 1.15; color: var(--berry); flex-shrink: 0; align-self: center; }
-.pets { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
+.pets { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
 .pets button { background: var(--light); border: 2px solid transparent; border-radius: var(--r-s); padding: 10px 6px; display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12px; font-weight: 500; line-height: 1.2; }
-.pets button[aria-pressed=true] { border-color: var(--pink); } .pets img { height: 104px; max-width: 100%; object-fit: contain; object-position: bottom; }
+.pets button[aria-pressed=true] { border-color: var(--pink); } .pets img { height: 132px; max-width: 100%; object-fit: contain; object-position: bottom; }
 .pets .tight { font-size: clamp(8px, 2.6vw, 11px); white-space: nowrap; }
 @keyframes pet-in { from { transform: translateY(16px) scale(.94); opacity: 0; } }
 
