@@ -1,5 +1,5 @@
 // Офлайн. При каждом изменении файлов приложения увеличь VERSION, иначе телефон не увидит обновление.
-const VERSION = 7;
+const VERSION = 8;
 const CACHE = `diary-${VERSION}`;
 const FONTS = 'diary-fonts';
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Montserrat:wght@300..700&display=swap';
